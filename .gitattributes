@@ -1,0 +1,11 @@
+* text=auto
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.bmp binary
+*.ttf binary
+*.otf binary
+*.dll binary
+*.exe binary
+*.zip binary

@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="NotchApp/NotchApp.csproj" />
+  <Project Path="NotchPixel.Core/NotchPixel.Core.csproj" />
+  <Project Path="NotchPixel/NotchPixel.csproj" />
+</Solution>

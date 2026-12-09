@@ -1,0 +1,21 @@
+# Build outputs
+bin/
+obj/
+dist/
+publish/
+
+# IDE
+.vs/
+*.user
+*.suo
+
+# Logs and temp
+*.log
+*.tmp
+
+# OS
+Thumbs.db
+desktop.ini
+
+# Local media
+docs/media/*.mp4

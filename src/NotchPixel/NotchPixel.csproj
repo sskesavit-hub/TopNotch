@@ -1,0 +1,146 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>TopNotch</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>True</UseWPF>
+    <UseWindowsForms>True</UseWindowsForms>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <RootNamespace />
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="NotchPixel.Localization.strings.ar.json" />
+    <None Remove="NotchPixel.Localization.strings.cs.json" />
+    <None Remove="NotchPixel.Localization.strings.de.json" />
+    <None Remove="NotchPixel.Localization.strings.en.json" />
+    <None Remove="NotchPixel.Localization.strings.es.json" />
+    <None Remove="NotchPixel.Localization.strings.fr.json" />
+    <None Remove="NotchPixel.Localization.strings.hi.json" />
+    <None Remove="NotchPixel.Localization.strings.id.json" />
+    <None Remove="NotchPixel.Localization.strings.it.json" />
+    <None Remove="NotchPixel.Localization.strings.ja.json" />
+    <None Remove="NotchPixel.Localization.strings.ko.json" />
+    <None Remove="NotchPixel.Localization.strings.nl.json" />
+    <None Remove="NotchPixel.Localization.strings.pl.json" />
+    <None Remove="NotchPixel.Localization.strings.pt-BR.json" />
+    <None Remove="NotchPixel.Localization.strings.ru.json" />
+    <None Remove="NotchPixel.Localization.strings.th.json" />
+    <None Remove="NotchPixel.Localization.strings.tr.json" />
+    <None Remove="NotchPixel.Localization.strings.uk.json" />
+    <None Remove="NotchPixel.Localization.strings.vi.json" />
+    <None Remove="NotchPixel.Localization.strings.zh-Hans.json" />
+    <None Remove="NotchPixel.Localization.strings.zh-Hant.json" />
+    <None Remove="NotchPixel.Assets.logo-128.png" />
+    <EmbeddedResource Include="NotchPixel.Localization.strings.ar.json" LogicalName="NotchPixel.Localization.strings.ar.json" />
+    <EmbeddedResource Include="NotchPixel.Localization.strings.cs.json" LogicalName="NotchPixel.Localization.strings.cs.json" />
+    <EmbeddedResource Include="NotchPixel.Localization.strings.de.json" LogicalName="NotchPixel.Localization.strings.de.json" />
+    <EmbeddedResource Include="NotchPixel.Localization.strings.en.json" LogicalName="NotchPixel.Localization.strings.en.json" />
+    <EmbeddedResource Include="NotchPixel.Localization.strings.es.json" LogicalName="NotchPixel.Localization.strings.es.json" />
+    <EmbeddedResource Include="NotchPixel.Localization.strings.fr.json" LogicalName="NotchPixel.Localization.strings.fr.json" />
+    <EmbeddedResource Include="NotchPixel.Localization.strings.hi.json" LogicalName="NotchPixel.Localization.strings.hi.json" />
+    <EmbeddedResource Include="NotchPixel.Localization.strings.id.json" LogicalName="NotchPixel.Localization.strings.id.json" />
+    <EmbeddedResource Include="NotchPixel.Localization.strings.it.json" LogicalName="NotchPixel.Localization.strings.it.json" />
+    <EmbeddedResource Include="NotchPixel.Localization.strings.ja.json" LogicalName="NotchPixel.Localization.strings.ja.json" />
+    <EmbeddedResource Include="NotchPixel.Localization.strings.ko.json" LogicalName="NotchPixel.Localization.strings.ko.json" />
+    <EmbeddedResource Include="NotchPixel.Localization.strings.nl.json" LogicalName="NotchPixel.Localization.strings.nl.json" />
+    <EmbeddedResource Include="NotchPixel.Localization.strings.pl.json" LogicalName="NotchPixel.Localization.strings.pl.json" />
+    <EmbeddedResource Include="NotchPixel.Localization.strings.pt-BR.json" LogicalName="NotchPixel.Localization.strings.pt-BR.json" />
+    <EmbeddedResource Include="NotchPixel.Localization.strings.ru.json" LogicalName="NotchPixel.Localization.strings.ru.json" />
+    <EmbeddedResource Include="NotchPixel.Localization.strings.th.json" LogicalName="NotchPixel.Localization.strings.th.json" />
+    <EmbeddedResource Include="NotchPixel.Localization.strings.tr.json" LogicalName="NotchPixel.Localization.strings.tr.json" />
+    <EmbeddedResource Include="NotchPixel.Localization.strings.uk.json" LogicalName="NotchPixel.Localization.strings.uk.json" />
+    <EmbeddedResource Include="NotchPixel.Localization.strings.vi.json" LogicalName="NotchPixel.Localization.strings.vi.json" />
+    <EmbeddedResource Include="NotchPixel.Localization.strings.zh-Hans.json" LogicalName="NotchPixel.Localization.strings.zh-Hans.json" />
+    <EmbeddedResource Include="NotchPixel.Localization.strings.zh-Hant.json" LogicalName="NotchPixel.Localization.strings.zh-Hant.json" />
+    <EmbeddedResource Include="NotchPixel.Assets.logo-128.png" LogicalName="NotchPixel.Assets.logo-128.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="Assets\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\libs\libSkiaSharp.dll" Link="libSkiaSharp.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\libs\libHarfBuzzSharp.dll" Link="libHarfBuzzSharp.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\libs\WebView2Loader.dll" Link="WebView2Loader.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="NotchPixel.Core">
+      <HintPath>..\libs\NotchPixel.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="SkiaSharp">
+      <HintPath>..\libs\SkiaSharp.dll</HintPath>
+    </Reference>
+    <Reference Include="Velopack">
+      <HintPath>..\libs\Velopack.dll</HintPath>
+    </Reference>
+    <Reference Include="ManagedShell.WindowsTasks">
+      <HintPath>..\libs\ManagedShell.WindowsTasks.dll</HintPath>
+    </Reference>
+    <Reference Include="ManagedShell.WindowsTray">
+      <HintPath>..\libs\ManagedShell.WindowsTray.dll</HintPath>
+    </Reference>
+    <Reference Include="ManagedShell.AppBar">
+      <HintPath>..\libs\ManagedShell.AppBar.dll</HintPath>
+    </Reference>
+    <Reference Include="ManagedShell.Interop">
+      <HintPath>..\libs\ManagedShell.Interop.dll</HintPath>
+    </Reference>
+    <Reference Include="NAudio.Wasapi">
+      <HintPath>..\libs\NAudio.Wasapi.dll</HintPath>
+    </Reference>
+  <Reference Include="System.Management">
+      <HintPath>..\libs\System.Management.dll</HintPath>
+    </Reference>
+    <Reference Include="SkiaSharp.HarfBuzz">
+      <HintPath>..\libs\SkiaSharp.HarfBuzz.dll</HintPath>
+    </Reference>
+    <Reference Include="QRCoder">
+      <HintPath>..\libs\QRCoder.dll</HintPath>
+    </Reference>
+    <Reference Include="NAudio.Core">
+      <HintPath>..\libs\NAudio.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Vortice.Direct3D11">
+      <HintPath>..\libs\Vortice.Direct3D11.dll</HintPath>
+    </Reference>
+    <Reference Include="Vortice.DXGI">
+      <HintPath>..\libs\Vortice.DXGI.dll</HintPath>
+    </Reference>
+    <Reference Include="SharpGen.Runtime">
+      <HintPath>..\libs\SharpGen.Runtime.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Web.WebView2.Core">
+      <HintPath>..\libs\Microsoft.Web.WebView2.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Vortice.DirectComposition">
+      <HintPath>..\libs\Vortice.DirectComposition.dll</HintPath>
+    </Reference>
+    <Reference Include="HarfBuzzSharp">
+      <HintPath>..\libs\HarfBuzzSharp.dll</HintPath>
+    </Reference>
+    <Reference Include="Vortice.DirectX">
+      <HintPath>..\libs\Vortice.DirectX.dll</HintPath>
+    </Reference>
+    <Reference Include="Vortice.Direct3D12">
+      <HintPath>..\libs\Vortice.Direct3D12.dll</HintPath>
+    </Reference>
+    <Reference Include="SkiaSharp.Direct3D.Vortice">
+      <HintPath>..\libs\SkiaSharp.Direct3D.Vortice.dll</HintPath>
+    </Reference>
+  <Reference Include="Vortice.Mathematics">
+      <HintPath>..\libs\Vortice.Mathematics.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>
+
+
+

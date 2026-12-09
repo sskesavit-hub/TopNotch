@@ -1,0 +1,1074 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Globalization;
+using System.Linq;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using _003CPrivateImplementationDetails_003E_007BB8C1B779_002D7213_002D4AA6_002D9743_002DF16E2E78048E_007D;
+using E;
+using NotchPixel.Core.Agents;
+using NotchPixel.Scene;
+using SkiaSharp;
+using W;
+
+namespace X;
+
+internal static class XM
+{
+	[CompilerGenerated]
+	private static class o
+	{
+		public static Func<string, float[]> RJO;
+	}
+
+	[Serializable]
+	[CompilerGenerated]
+	private sealed class v
+	{
+		public static readonly v RJH = new v();
+
+		public static Func<string, float> RJU;
+
+		internal float o(string P_0)
+		{
+			return float.Parse(P_0, CultureInfo.InvariantCulture);
+		}
+	}
+
+	public const float vOm = 1.75f;
+
+	[CompilerGenerated]
+	private static float vOz = 1.5f;
+
+	private static readonly Dictionary<LucideIcon, SKPath> vOG = new Dictionary<LucideIcon, SKPath>();
+
+	private static readonly object vOP = new object();
+
+	[ThreadStatic]
+	private static SKPaint? vHo;
+
+	[SpecialName]
+	[CompilerGenerated]
+	internal static float o__dup101899()
+	{
+		return vOz;
+	}
+
+	[SpecialName]
+	[CompilerGenerated]
+	internal static void o__dup101900(float P_0)
+	{
+		vOz = P_0;
+	}
+
+	public static void o__dup101901(SKCanvas P_0, LucideIcon P_1, SKRect P_2, SKColor P_3, bool P_4 = false, float P_5 = 1.75f)
+	{
+		SKPath path = o__dup101903(P_1);
+		float num = MathF.Min(P_2.Width, P_2.Height);
+		float num2 = num / 24f;
+		SKPaint sKPaint = vHo;
+		if (sKPaint == null)
+		{
+			sKPaint = new SKPaint
+			{
+				IsAntialias = true,
+				StrokeCap = SKStrokeCap.Round,
+				StrokeJoin = SKStrokeJoin.Round
+			};
+			vHo = sKPaint;
+		}
+		SKPaint sKPaint2 = sKPaint;
+		sKPaint2.Color = P_3;
+		sKPaint2.Style = ((!P_4) ? SKPaintStyle.Stroke : SKPaintStyle.StrokeAndFill);
+		SKPoint point = new SKPoint(P_2.MidX - num / 2f, P_2.MidY - num / 2f);
+		SKMatrix totalMatrix = P_0.TotalMatrix;
+		if (totalMatrix.SkewX == 0f && totalMatrix.SkewY == 0f && totalMatrix.ScaleX > 0f && totalMatrix.ScaleY > 0f)
+		{
+			SKPoint sKPoint = totalMatrix.MapPoint(point);
+			point.X += (MathF.Round(sKPoint.X) - sKPoint.X) / totalMatrix.ScaleX;
+			point.Y += (MathF.Round(sKPoint.Y) - sKPoint.Y) / totalMatrix.ScaleY;
+			P_5 = MathF.Max(P_5, o__dup101899() / (num2 * totalMatrix.ScaleX));
+		}
+		sKPaint2.StrokeWidth = P_5;
+		P_0.Save();
+		P_0.Translate(point.X, point.Y);
+		P_0.Scale(num2);
+		P_0.DrawPath(path, sKPaint2);
+		P_0.Restore();
+	}
+
+	public static void o__dup101902(SKCanvas P_0, LucideIcon P_1, float P_2, float P_3, float P_4, SKColor P_5, bool P_6 = false)
+	{
+		o__dup101901(P_0, P_1, SKRect.Create(P_2 - P_4 / 2f, P_3 - P_4 / 2f, P_4, P_4), P_5, P_6);
+	}
+
+	private static SKPath o__dup101903(LucideIcon P_0)
+	{
+		lock (vOP)
+		{
+			if (vOG.TryGetValue(P_0, out SKPath value))
+			{
+				return value;
+			}
+			SKPath sKPath = o__dup101904(v__dup101906(P_0));
+			_ = sKPath.Bounds;
+			_ = sKPath.TightBounds;
+			vOG[P_0] = sKPath;
+			return sKPath;
+		}
+	}
+
+	private static string[] v__dup101906(LucideIcon P_0)
+	{
+		return P_0 switch
+		{
+			LucideIcon.Music => new string[3]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.Pk(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.PB(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.PX()
+			}, 
+			LucideIcon.Folder => new string[1] { A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.PZ() }, 
+			LucideIcon.Clipboard => new string[2]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.PN(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.Pl()
+			}, 
+			LucideIcon.LayoutGrid => new string[4]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.PC(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.PM(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.PD(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.PF()
+			}, 
+			LucideIcon.Sliders => new string[9]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.Px(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.Pp(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.Pg(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.Pa(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.Pe(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.Pt(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.Pw(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.Pf(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.PA()
+			}, 
+			LucideIcon.Smartphone => new string[2]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.Pd(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.PO()
+			}, 
+			LucideIcon.Mic => new string[3]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.PH(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.PU(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.Pc()
+			}, 
+			LucideIcon.MicOff => new string[6]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.Ph(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.PI(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.Pu(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.PS(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.PK(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.Pc()
+			}, 
+			LucideIcon.Globe => new string[3]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.PV(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.Ps(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.PY()
+			}, 
+			LucideIcon.Settings => new string[4]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.PL(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.Py(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.Pr(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.PT()
+			}, 
+			LucideIcon.Play => new string[1] { A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.Pq() }, 
+			LucideIcon.Pause => new string[2]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.Pi(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.Pb()
+			}, 
+			LucideIcon.SkipBack => new string[2]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.Pj(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.Pn()
+			}, 
+			LucideIcon.SkipForward => new string[2]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.PJ(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.Pm()
+			}, 
+			LucideIcon.Volume => new string[3]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.Pz(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.PG(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.PP()
+			}, 
+			LucideIcon.Volume1 => new string[2]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.Pz(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.PG()
+			}, 
+			LucideIcon.VolumeX => new string[3]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.Pz(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voo(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vov()
+			}, 
+			LucideIcon.Sun => new string[9]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voR(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voQ(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voE(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voW(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vok(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voB(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voX(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voZ(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voN()
+			}, 
+			LucideIcon.Wifi => new string[4]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vol(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voC(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voM(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voD()
+			}, 
+			LucideIcon.WifiOff => new string[7]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vol(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voD(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voF(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vox(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vop(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vog(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.Ph()
+			}, 
+			LucideIcon.WifiHigh => new string[3]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vol(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voM(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voD()
+			}, 
+			LucideIcon.WifiLow => new string[2]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vol(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voD()
+			}, 
+			LucideIcon.EthernetPort => new string[5]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voa(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voe(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vot(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vow(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vof()
+			}, 
+			LucideIcon.Bluetooth => new string[1] { A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voA() }, 
+			LucideIcon.Moon => new string[1] { A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vod() }, 
+			LucideIcon.Bell => new string[2]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voO(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voH()
+			}, 
+			LucideIcon.BellOff => new string[4]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voU(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voc(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voH(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.Ph()
+			}, 
+			LucideIcon.Battery => new string[2]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voh(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voI()
+			}, 
+			LucideIcon.BatteryCharging => new string[4]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vou(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voS(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voK(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voI()
+			}, 
+			LucideIcon.Headphones => new string[1] { A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voV() }, 
+			LucideIcon.Phone => new string[1] { A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vos() }, 
+			LucideIcon.Video => new string[2]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voY(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voL()
+			}, 
+			LucideIcon.Camera => new string[2]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voy(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vor()
+			}, 
+			LucideIcon.Monitor => new string[3]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voT(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voq(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voi()
+			}, 
+			LucideIcon.Gamepad => new string[5]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vob(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voj(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.von(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voJ(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vom()
+			}, 
+			LucideIcon.Keyboard => new string[9]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voz(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voG(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voP(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvo(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvv(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvR(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvQ(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvE(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvW()
+			}, 
+			LucideIcon.Info => new string[3]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.PV(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvk(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvB()
+			}, 
+			LucideIcon.Terminal => new string[2]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvX(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvZ()
+			}, 
+			LucideIcon.X => new string[2]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvN(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvl()
+			}, 
+			LucideIcon.Check => new string[1] { A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvC() }, 
+			LucideIcon.ListChecks => new string[5]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvM(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvD(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvF(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvx(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvp()
+			}, 
+			LucideIcon.Plus => new string[2]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvg(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vva()
+			}, 
+			LucideIcon.Upload => new string[3]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vve(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvt(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvw()
+			}, 
+			LucideIcon.Download => new string[3]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vve(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvf(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvA()
+			}, 
+			LucideIcon.Copy => new string[2]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvd(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvO()
+			}, 
+			LucideIcon.Pin => new string[2]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvH(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvU()
+			}, 
+			LucideIcon.File => new string[2]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvc(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvh()
+			}, 
+			LucideIcon.Image => new string[3]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvI(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvu(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvS()
+			}, 
+			LucideIcon.Trash => new string[5]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvK(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvV(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvs(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvY(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvL()
+			}, 
+			LucideIcon.Refresh => new string[4]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvy(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvr(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvT(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvq()
+			}, 
+			LucideIcon.Scissors => new string[5]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvi(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvb(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvj(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.PB(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvn()
+			}, 
+			LucideIcon.Record => new string[2]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.PV(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voR()
+			}, 
+			LucideIcon.Message => new string[1] { A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvJ() }, 
+			LucideIcon.Calendar => new string[4]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvm(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvz(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvG(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvP()
+			}, 
+			LucideIcon.Clock => new string[2]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.PV(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRo()
+			}, 
+			LucideIcon.Timer => new string[3]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRv(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRR(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRQ()
+			}, 
+			LucideIcon.CloudSun => new string[6]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voQ(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voW(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voX(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.voN(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRE(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRW()
+			}, 
+			LucideIcon.CloudMoon => new string[2]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRk(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRB()
+			}, 
+			LucideIcon.Cpu => new string[10]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRX(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRZ(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRN(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRl(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRC(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRM(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRD(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRF(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRx(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRp()
+			}, 
+			LucideIcon.Zap => new string[1] { A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRg() }, 
+			LucideIcon.Eye => new string[2]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRa(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRe()
+			}, 
+			LucideIcon.ExternalLink => new string[3]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRt(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRw(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRf()
+			}, 
+			LucideIcon.ArrowLeft => new string[2]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRA(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRd()
+			}, 
+			LucideIcon.ArrowRight => new string[2]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvg(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRO()
+			}, 
+			LucideIcon.Search => new string[2]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRH(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRU()
+			}, 
+			LucideIcon.Lock => new string[2]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRc(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRh()
+			}, 
+			LucideIcon.Power => new string[2]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRI(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRu()
+			}, 
+			LucideIcon.ChevronRight => new string[1] { A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRS() }, 
+			LucideIcon.ChevronDown => new string[1] { A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRK() }, 
+			LucideIcon.Pip => new string[5]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRV(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRs(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRY(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRL(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRy()
+			}, 
+			LucideIcon.Radio => new string[5]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRr(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRT(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRq(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRi(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRb()
+			}, 
+			LucideIcon.PictureInPicture => new string[2]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRj(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRn()
+			}, 
+			LucideIcon.Puzzle => new string[1] { A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRJ() }, 
+			LucideIcon.AppWindow => new string[4]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvW(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRm(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRz(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRG()
+			}, 
+			LucideIcon.PanelBottom => new string[2]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvI(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRP()
+			}, 
+			LucideIcon.Calculator => new string[10]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQo(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQv(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQR(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQQ(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQE(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQW(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQk(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQB(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.PO(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQX()
+			}, 
+			LucideIcon.Banknote => new string[3]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQZ(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRq(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQN()
+			}, 
+			LucideIcon.Wind => new string[3]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQl(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQC(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQM()
+			}, 
+			LucideIcon.Sunrise => new string[8]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQD(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQF(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQx(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQp(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQg(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQa(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQe(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQt()
+			}, 
+			LucideIcon.Sunset => new string[8]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQw(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQF(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQx(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQp(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQg(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQa(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQf(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQt()
+			}, 
+			LucideIcon.Hourglass => new string[4]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQA(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQd(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQO(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQH()
+			}, 
+			LucideIcon.Activity => new string[1] { A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQU() }, 
+			LucideIcon.Pencil => new string[2]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQc(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQh()
+			}, 
+			LucideIcon.Palette => new string[5]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQI(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQu(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQS(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQK(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQV()
+			}, 
+			LucideIcon.Type => new string[3]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQs(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQY(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQL()
+			}, 
+			LucideIcon.Rocket => new string[4]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQy(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQr(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQT(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQq()
+			}, 
+			LucideIcon.Gear => new string[2]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQi(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRe()
+			}, 
+			LucideIcon.GripHorizontal => new string[6]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQb(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQj(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQn(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQJ(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQm(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQz()
+			}, 
+			LucideIcon.Gauge => new string[2]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQG(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vQP()
+			}, 
+			LucideIcon.AlertTriangle => new string[3]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEo(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEv(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vER()
+			}, 
+			LucideIcon.TrendingUp => new string[2]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEQ(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEE()
+			}, 
+			LucideIcon.Cloud => new string[1] { A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEW() }, 
+			LucideIcon.CloudRain => new string[4]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEk(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEB(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEX(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEZ()
+			}, 
+			LucideIcon.CloudSnow => new string[7]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEk(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEN(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEl(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vER(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEC(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEM(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vED()
+			}, 
+			LucideIcon.CloudLightning => new string[2]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEF(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEx()
+			}, 
+			LucideIcon.CloudFog => new string[3]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEk(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEp(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEg()
+			}, 
+			LucideIcon.Minus => new string[1] { A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vvg() }, 
+			LucideIcon.Reply => new string[2]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEa(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEe()
+			}, 
+			LucideIcon.Square => new string[1] { A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vRX() }, 
+			LucideIcon.SquarePen => new string[2]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEt(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEw()
+			}, 
+			LucideIcon.ChevronLeft => new string[1] { A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEf() }, 
+			LucideIcon.GalleryHorizontal => new string[3]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEA(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEd(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEO()
+			}, 
+			LucideIcon.ChevronUp => new string[1] { A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEH() }, 
+			LucideIcon.Bookmark => new string[1] { A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEU() }, 
+			LucideIcon.ArrowBigUpDash => new string[2]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEc(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEh()
+			}, 
+			LucideIcon.Hash => new string[4]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEI(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEu(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vES(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEK()
+			}, 
+			LucideIcon.ArrowDownUp => new string[4]
+			{
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEV(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEs(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEY(),
+				A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEL()
+			}, 
+			_ => new string[1] { A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEy() }, 
+		};
+	}
+
+	private static SKPath o__dup101904(string[] P_0)
+	{
+		SKPath sKPath = new SKPath();
+		foreach (string obj in P_0)
+		{
+			int num = obj.IndexOf(':');
+			string text = obj.Substring(0, num);
+			string text2 = obj.Substring(num + 1);
+			if (!(text == A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEr()))
+			{
+				if (!(text == A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.H()))
+				{
+					if (!(text == A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vET()))
+					{
+						if (!(text == A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEq()))
+						{
+							if (text == A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEi() || text == A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEb())
+							{
+								float[][] array = text2.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(o__dup101905).ToArray();
+								sKPath.MoveTo(array[0][0], array[0][1]);
+								for (int j = 1; j < array.Length; j++)
+								{
+									sKPath.LineTo(array[j][0], array[j][1]);
+								}
+								if (text == A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vEb())
+								{
+									sKPath.Close();
+								}
+							}
+						}
+						else
+						{
+							float[] array2 = o__dup101905(text2);
+							sKPath.MoveTo(array2[0], array2[1]);
+							sKPath.LineTo(array2[2], array2[3]);
+						}
+					}
+					else
+					{
+						float[] array3 = o__dup101905(text2);
+						sKPath.AddRoundRect(SKRect.Create(array3[0], array3[1], array3[2], array3[3]), array3[4], array3[4]);
+					}
+				}
+				else
+				{
+					float[] array4 = o__dup101905(text2);
+					sKPath.AddCircle(array4[0], array4[1], array4[2]);
+				}
+			}
+			else
+			{
+				using SKPath other = SKPath.ParseSvgPathData(text2);
+				sKPath.AddPath(other);
+			}
+		}
+		return sKPath;
+	}
+
+	private static float[] o__dup101905(string P_0)
+	{
+		return (from s in P_0.Split(',')
+			select float.Parse(s, CultureInfo.InvariantCulture)).ToArray();
+	}
+}
+internal static class Xm
+{
+	[StructLayout(LayoutKind.Explicit, CharSet = CharSet.Unicode)]
+	private struct o
+	{
+		[FieldOffset(0)]
+		public ushort RGn;
+
+		[FieldOffset(4)]
+		public v RGJ;
+	}
+
+	[StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+	private struct v
+	{
+		public int RGm;
+
+		public ushort RGz;
+
+		public ushort RGG;
+
+		public ushort RGP;
+
+		public char RPo;
+
+		public uint RPv;
+	}
+
+	[Serializable]
+	[CompilerGenerated]
+	private sealed class R
+	{
+		public static readonly R RPR = new R();
+
+		public static Func<char, bool> RPQ;
+
+		public static Func<char, IEnumerable<o>> RPE;
+
+		internal bool o(char P_0)
+		{
+			return !char.IsControl(P_0);
+		}
+
+		internal IEnumerable<o> v(char P_0)
+		{
+			return Xm.o__dup101925((ushort)0, P_0);
+		}
+	}
+
+	public const string vSt = "--console-input";
+
+	private static readonly SemaphoreSlim vSw = new SemaphoreSlim(1, 1);
+
+	private static readonly TimeSpan vSf = TimeSpan.FromSeconds(5L);
+
+	private const uint vSA = 3221225472u;
+
+	private const uint vSd = 3u;
+
+	private const uint vSO = 3u;
+
+	private const uint vSH = 2u;
+
+	private const ushort vSU = 1;
+
+	private const ushort vSc = 13;
+
+	private const ushort vSh = 27;
+
+	public static async Task<bool> o__dup101915(int P_0)
+	{
+		await vSw.WaitAsync().ConfigureAwait(continueOnCapturedContext: false);
+		try
+		{
+			return await o__dup101917(P_0, A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vZY(), A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.o()).ConfigureAwait(continueOnCapturedContext: false);
+		}
+		finally
+		{
+			vSw.Release();
+		}
+	}
+
+	public static async Task<bool> o__dup101916(int P_0, IReadOnlyList<Ei> P_1, Func<bool> P_2)
+	{
+		if (P_1.Count == 0)
+		{
+			return false;
+		}
+		await vSw.WaitAsync().ConfigureAwait(continueOnCapturedContext: false);
+		try
+		{
+			foreach (Ei item in P_1)
+			{
+				if (item.v() == KeyStepKind.Pause)
+				{
+					await Task.Delay(item.Q()).ConfigureAwait(continueOnCapturedContext: false);
+					continue;
+				}
+				if (!P_2())
+				{
+					return false;
+				}
+				var (text, text2) = item.v() switch
+				{
+					KeyStepKind.Enter => (A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vZL(), A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.o()), 
+					KeyStepKind.Escape => (A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vZy(), A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.o()), 
+					_ => (A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vZr(), item.R()), 
+				};
+				if (await o__dup101917(P_0, text, text2).ConfigureAwait(continueOnCapturedContext: false))
+				{
+					continue;
+				}
+				return false;
+			}
+			return true;
+		}
+		finally
+		{
+			vSw.Release();
+		}
+	}
+
+	private static async Task<bool> o__dup101917(int P_0, string P_1, string P_2)
+	{
+		string processPath = Environment.ProcessPath;
+		if (processPath == null)
+		{
+			return false;
+		}
+		try
+		{
+			ProcessStartInfo processStartInfo = new ProcessStartInfo(processPath)
+			{
+				UseShellExecute = false,
+				CreateNoWindow = true
+			};
+			processStartInfo.ArgumentList.Add(A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.Nx());
+			processStartInfo.ArgumentList.Add(P_0.ToString(CultureInfo.InvariantCulture));
+			processStartInfo.ArgumentList.Add(P_1);
+			processStartInfo.ArgumentList.Add(Convert.ToBase64String(Encoding.UTF8.GetBytes(P_2)));
+			using Process process = Process.Start(processStartInfo);
+			if (process == null)
+			{
+				return false;
+			}
+			using CancellationTokenSource cancellationTokenSource = new CancellationTokenSource(vSf);
+			try
+			{
+				await process.WaitForExitAsync(cancellationTokenSource.Token).ConfigureAwait(continueOnCapturedContext: false);
+			}
+			catch (OperationCanceledException)
+			{
+				process.Kill();
+				WA.o__dup100001(A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vYY());
+				return false;
+			}
+			return process.ExitCode == 0;
+		}
+		catch (Exception ex2) when ((ex2 is Win32Exception || ex2 is InvalidOperationException) ? true : false)
+		{
+			WA.o__dup100001(A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vYL() + ex2.Message);
+			return false;
+		}
+	}
+
+	[DllImport("kernel32.dll", EntryPoint = "AttachConsole", SetLastError = true)]
+	private static extern bool o__dup101918(uint P_0);
+
+	[DllImport("kernel32.dll", EntryPoint = "FreeConsole", SetLastError = true)]
+	private static extern bool o__dup101919();
+
+	[DllImport("kernel32.dll", CharSet = CharSet.Unicode, EntryPoint = "CreateFileW", SetLastError = true)]
+	private static extern nint o__dup101920(string P_0, uint P_1, uint P_2, nint P_3, uint P_4, uint P_5, nint P_6);
+
+	[DllImport("kernel32.dll", EntryPoint = "CloseHandle", SetLastError = true)]
+	private static extern bool o__dup101921(nint P_0);
+
+	[DllImport("kernel32.dll", EntryPoint = "GetConsoleMode", SetLastError = true)]
+	private static extern bool o__dup101922(nint P_0, out uint P_1);
+
+	[DllImport("kernel32.dll", EntryPoint = "WriteConsoleInputW", SetLastError = true)]
+	private static extern bool o__dup101923(nint P_0, o[] P_1, uint P_2, out uint P_3);
+
+	public static int o__dup101924(string[] P_0)
+	{
+		if (P_0.Length < 4 || !int.TryParse(P_0[1], out var result) || result <= 4)
+		{
+			return 1;
+		}
+		string source;
+		try
+		{
+			source = Encoding.UTF8.GetString(Convert.FromBase64String(P_0[3]));
+		}
+		catch (FormatException)
+		{
+			return 1;
+		}
+		string text = P_0[2];
+		o[] array;
+		if (text == A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vZY())
+		{
+			array = Array.Empty<o>();
+		}
+		else if (text == A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vZL())
+		{
+			array = o__dup101925(13, '\r');
+		}
+		else if (text == A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vZy())
+		{
+			array = o__dup101925(27, '\u001b');
+		}
+		else
+		{
+			array = ((!(text == A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vZr())) ? null : source.Where((char c) => !char.IsControl(c)).SelectMany((char c) => o__dup101925(0, c)).ToArray());
+		}
+		o[] array2 = array;
+		if (array2 == null || !o__dup101918((uint)result))
+		{
+			return 1;
+		}
+		nint num = o__dup101920(A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vZT(), 3221225472u, 3u, 0, 3u, 0u, 0);
+		try
+		{
+			if (num == -1 || num == 0)
+			{
+				return 1;
+			}
+			if (!o__dup101922(num, out var num2) || (num2 & 2) != 0)
+			{
+				return 1;
+			}
+			if (array2.Length == 0)
+			{
+				return 0;
+			}
+			uint num3;
+			return (!o__dup101923(num, array2, (uint)array2.Length, out num3) || num3 != array2.Length) ? 1 : 0;
+		}
+		finally
+		{
+			if (num != -1 && num != 0)
+			{
+				o__dup101921(num);
+			}
+			o__dup101919();
+		}
+	}
+
+	private static o[] o__dup101925(ushort P_0, char P_1)
+	{
+		return new o[2]
+		{
+			new o
+			{
+				RGn = 1,
+				RGJ = new v
+				{
+					RGm = 1,
+					RGz = 1,
+					RGG = P_0,
+					RPo = P_1
+				}
+			},
+			new o
+			{
+				RGn = 1,
+				RGJ = new v
+				{
+					RGm = 0,
+					RGz = 1,
+					RGG = P_0,
+					RPo = P_1
+				}
+			}
+		};
+	}
+}

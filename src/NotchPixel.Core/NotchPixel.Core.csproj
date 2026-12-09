@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>NotchPixel.Core</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <TargetFramework>net10.0</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup>
+    <RootNamespace />
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="NotchPixel.Core.Fonts.geist-latin.woff2" />
+    <None Remove="NotchPixel.Core.Fonts.geist-mono-latin.woff2" />
+    <None Remove="NotchPixel.Core.Deck.app.js" />
+    <None Remove="NotchPixel.Core.Deck.haptics.js" />
+    <None Remove="NotchPixel.Core.Deck.pad.js" />
+    <None Remove="NotchPixel.Core.Deck.pages.js" />
+    <None Remove="NotchPixel.Core.Deck.splash.js" />
+    <None Remove="NotchPixel.Core.Deck.icon.png" />
+    <None Remove="NotchPixel.Core.Deck.index.html" />
+    <None Remove="NotchPixel.Core.Deck.style.css" />
+    <EmbeddedResource Include="NotchPixel.Core.Fonts.geist-latin.woff2" LogicalName="NotchPixel.Core.Fonts.geist-latin.woff2" />
+    <EmbeddedResource Include="NotchPixel.Core.Fonts.geist-mono-latin.woff2" LogicalName="NotchPixel.Core.Fonts.geist-mono-latin.woff2" />
+    <EmbeddedResource Include="NotchPixel.Core.Deck.app.js" LogicalName="NotchPixel.Core.Deck.app.js" />
+    <EmbeddedResource Include="NotchPixel.Core.Deck.haptics.js" LogicalName="NotchPixel.Core.Deck.haptics.js" />
+    <EmbeddedResource Include="NotchPixel.Core.Deck.pad.js" LogicalName="NotchPixel.Core.Deck.pad.js" />
+    <EmbeddedResource Include="NotchPixel.Core.Deck.pages.js" LogicalName="NotchPixel.Core.Deck.pages.js" />
+    <EmbeddedResource Include="NotchPixel.Core.Deck.splash.js" LogicalName="NotchPixel.Core.Deck.splash.js" />
+    <EmbeddedResource Include="NotchPixel.Core.Deck.icon.png" LogicalName="NotchPixel.Core.Deck.icon.png" />
+    <EmbeddedResource Include="NotchPixel.Core.Deck.index.html" LogicalName="NotchPixel.Core.Deck.index.html" />
+    <EmbeddedResource Include="NotchPixel.Core.Deck.style.css" LogicalName="NotchPixel.Core.Deck.style.css" />
+  </ItemGroup>
+  <ItemGroup />
+</Project>
