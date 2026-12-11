@@ -1,5 +1,5 @@
 ; TopNotch setup wizard
-; Build with Inno Setup 6 (ISCC.exe installer\TopNotch.iss)
+; Build with Inno Setup 6 or 7 (ISCC.exe installer\TopNotch.iss)
 
 #define MyAppName "TopNotch"
 #define MyAppVersion "0.0.1"
@@ -7,7 +7,7 @@
 #define MyAppExeName "TopNotch.exe"
 #define PublishDir "..\dist\TopNotch"
 #define AssetDir "assets"
-#define IconFile "..\src\NotchPixel\app.ico"
+#define IconFile "..\src\TopNotch\app.ico"
 
 [Setup]
 AppId={{3F6FA23C-9F9D-4A82-A610-FD64F4759D94}

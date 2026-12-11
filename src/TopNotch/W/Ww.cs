@@ -8630,11 +8630,8 @@ internal sealed class Ww : IDisposable
 		case IslandHit.DeckRefuse:
 		case IslandHit.DeckRemovePhone:
 		case IslandHit.DeckNetwork:
-		case IslandHit.DeckTutorial:
 		case IslandHit.DeckGetApp:
 		case IslandHit.DeckAppBack:
-		case IslandHit.DeckAppStore:
-		case IslandHit.DeckPlayStore:
 			o__dup102517(P_0, P_1.o(), P_1.v());
 			break;
 		case IslandHit.ChatShow:
@@ -11128,19 +11125,10 @@ internal sealed class Ww : IDisposable
 		case IslandHit.DeckNetwork:
 			X__dup102672(A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.Ej());
 			break;
-		case IslandHit.DeckTutorial:
-			X__dup102672(A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.En());
-			break;
 		case IslandHit.DeckGetApp:
 			Ih = DeckAppCode.Either;
 			Ic = true;
 			Z__dup102677(P_0);
-			break;
-		case IslandHit.DeckAppStore:
-			Ih = ((Ih != DeckAppCode.AppStore) ? DeckAppCode.AppStore : DeckAppCode.Either);
-			break;
-		case IslandHit.DeckPlayStore:
-			Ih = ((Ih != DeckAppCode.GooglePlay) ? DeckAppCode.GooglePlay : DeckAppCode.Either);
 			break;
 		case IslandHit.DeckAppBack:
 			Ic = false;
@@ -11268,7 +11256,7 @@ internal sealed class Ww : IDisposable
 			readOnlyList3 = readOnlyList;
 		}
 		IReadOnlyList<Xk> readOnlyList4 = readOnlyList3;
-		return new XB(P_0, Ig.Q__dup101857(), Ig.QHB, readOnlyList4, Ig.QHk, A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.En().Length > 0, Ic ? o__dup102518(Ih) : null, Ih);
+		return new XB(P_0, Ig.Q__dup101857(), Ig.QHB, readOnlyList4, Ig.QHk, false, Ic ? o__dup102518(Ih) : null, Ih);
 	}
 
 	private void vx__dup102788()

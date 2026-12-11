@@ -8072,8 +8072,7 @@ public sealed class XE : IDisposable
 		{
 			o__dup101475(P_0, P_1.Left, P_1.Top + 26f, P_1.Width, P_3, Zm.v__dup100570(A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.bV()), Zm.v__dup100570(A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.bs()), Zm.v__dup100570(A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.bY()), Zm.v__dup100570(A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.bL()));
 			float num2 = o__dup101583(P_0, P_1.Left, num, Zm.v__dup100570(A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.LX()), LucideIcon.Power, true, IslandHit.DeckToggle, P_3, sKPoint) + 6f;
-			num2 = o__dup101583(P_0, num2, num, Zm.v__dup100570(A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.by()), LucideIcon.Smartphone, false, IslandHit.DeckGetApp, P_3, sKPoint) + 6f;
-			o__dup101477(P_0, num2, P_1.Right, num, P_2, P_3, sKPoint);
+			o__dup101583(P_0, num2, num, Zm.v__dup100570(A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.by()), LucideIcon.Smartphone, false, IslandHit.DeckGetApp, P_3, sKPoint);
 			break;
 		}
 		}
@@ -8107,33 +8106,17 @@ public sealed class XE : IDisposable
 		{
 			num3 = o__dup101583(P_0, num3, num2, text2, LucideIcon.Smartphone, false, IslandHit.DeckGetApp, P_3, sKPoint) + 6f;
 		}
-		o__dup101477(P_0, num3, sKRect.Left - 6f, num2, P_2, P_3, sKPoint);
 	}
 
 	private void R__dup101710(SKCanvas P_0, SKRect P_1, XB P_2, float P_3)
 	{
 		SKRect sKRect = SKRect.Create(P_1.Right - 164f, P_1.Top + (P_1.Height - 164f) / 2f, 164f, 164f);
-		o__dup101478(P_0, P_2.QHJ, sKRect, P_3);
+		v__dup101700(P_0, P_2.QHJ, sKRect, P_3);
 		float num = sKRect.Left - P_1.Left - 12f;
-		o__dup101475(P_0, P_1.Left, P_1.Top + 18f, num, P_3, Zm.v__dup100570(A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.bj()), Zm.v__dup100570(A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.bn()), Zm.v__dup100570(A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.bJ()), Zm.v__dup100570(A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.bm()), Zm.v__dup100570(A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.bz()));
+		o__dup101475(P_0, P_1.Left, P_1.Top + 18f, num, P_3, Zm.v__dup100570(A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.bj()), "Download TopNotch Deck", "from GitHub.", "Scan the QR code or open the", "GitHub page on your phone.", "Then install and pair here.");
 		SKPoint? sKPoint = y();
 		float num2 = P_1.Bottom - 14f;
-		float num3 = num2 - 30f;
-		float num4 = o__dup101583(P_0, P_1.Left, num3, A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.bG(), null, P_2.B() == DeckAppCode.AppStore, IslandHit.DeckAppStore, P_3, sKPoint) + 6f;
-		o__dup101583(P_0, num4, num3, A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.bP(), null, P_2.B() == DeckAppCode.GooglePlay, IslandHit.DeckPlayStore, P_3, sKPoint);
 		o__dup101583(P_0, P_1.Left, num2, Zm.v__dup100570(A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.jo()), null, false, IslandHit.DeckAppBack, P_3, sKPoint);
-	}
-
-	private void o__dup101477(SKCanvas P_0, float P_1, float P_2, float P_3, XB P_4, float P_5, SKPoint? P_6)
-	{
-		if (P_4.W())
-		{
-			string text = Zm.v__dup100570(A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.jv());
-			if (!(P_1 + o__dup101596(vAn, text) + 38f > P_2))
-			{
-				o__dup101583(P_0, P_1, P_3, text, LucideIcon.Play, false, IslandHit.DeckTutorial, P_5, P_6);
-			}
-		}
 	}
 
 	private void o__dup101478(SKCanvas P_0, bool[][] P_1, SKRect P_2, float P_3)
@@ -8158,6 +8141,47 @@ public sealed class XE : IDisposable
 			}
 		}
 		ven.IsAntialias = true;
+	}
+
+	private static SKImage? v__dup101699;
+
+	private static SKImage? v__dup101698()
+	{
+		if (v__dup101699 != null)
+		{
+			return v__dup101699;
+		}
+		try
+		{
+			string path = Path.Combine(AppContext.BaseDirectory, "Assets", "qr-code.png");
+			if (!File.Exists(path))
+			{
+				return null;
+			}
+			using Stream stream = File.OpenRead(path);
+			using SKData data = SKData.Create(stream);
+			v__dup101699 = SKImage.FromEncodedData(data);
+		}
+		catch (Exception ex)
+		{
+			WA.o__dup100001("Deck QR image: " + ex.Message);
+		}
+		return v__dup101699;
+	}
+
+	private void v__dup101700(SKCanvas P_0, bool[][] P_1, SKRect P_2, float P_3)
+	{
+		SKImage sKImage = v__dup101698();
+		if (sKImage == null)
+		{
+			o__dup101478(P_0, P_1, P_2, P_3);
+			return;
+		}
+		ven.Color = SKColors.White.WithAlpha((byte)(255f * P_3));
+		P_0.DrawRoundRect(new SKRoundRect(P_2, k__dup101774(12f)), ven);
+		float num = 8f;
+		SKRect dest = SKRect.Create(P_2.Left + num, P_2.Top + num, P_2.Width - num * 2f, P_2.Height - num * 2f);
+		P_0.DrawImage(sKImage, dest, veb, o__dup101430(SKColors.White.WithAlpha((byte)(255f * P_3))));
 	}
 
 	private void o__dup101479(SKCanvas P_0, SKRect P_1, DeckPendingPhone P_2, float P_3)
@@ -8204,7 +8228,6 @@ public sealed class XE : IDisposable
 		{
 			num6 = o__dup101583(P_0, num6, num5, text, LucideIcon.Smartphone, false, IslandHit.DeckGetApp, P_3, sKPoint) + 6f;
 		}
-		o__dup101477(P_0, num6, P_1.Right, num5, P_2, P_3, sKPoint);
 	}
 
 	[SpecialName]

@@ -5,7 +5,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
-$project = Join-Path $root "src\NotchPixel\NotchPixel.csproj"
+$project = Join-Path $root "src\TopNotch\TopNotch.csproj"
 $publishDir = Join-Path $root "dist\TopNotch"
 $zipPath = Join-Path $root "dist\TopNotch-Portable-win-x64.zip"
 
@@ -21,6 +21,10 @@ dotnet publish $project `
     -o $publishDir
 
 $isccCandidates = @(
+    (Join-Path $env:LOCALAPPDATA "Programs\Inno Setup 7\ISCC.exe"),
+    (Join-Path ${env:ProgramFiles(x86)} "Inno Setup 7\ISCC.exe"),
+    (Join-Path $env:ProgramFiles "Inno Setup 7\ISCC.exe"),
+    (Join-Path $env:LOCALAPPDATA "Programs\Inno Setup 6\ISCC.exe"),
     (Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"),
     (Join-Path $env:ProgramFiles "Inno Setup 6\ISCC.exe")
 )
@@ -31,7 +35,7 @@ if (-not $iscc) {
     if ($cmd) { $iscc = $cmd.Source }
 }
 if (-not $iscc) {
-    throw "Inno Setup 6 was not found. Install it from https://jrsoftware.org/isdl.php, then run this script again."
+    throw "Inno Setup 6 or 7 was not found. Install it from https://jrsoftware.org/isdl.php, then run this script again."
 }
 
 Write-Host "Compiling setup wizard..."
