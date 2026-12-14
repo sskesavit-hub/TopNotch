@@ -1,3 +1,5 @@
+![TopNotch Banner](docs/banner.png)
+
 # TopNotch
 
 **Version 0.0.1** · Windows 10 (1809+) / Windows 11 · x64
