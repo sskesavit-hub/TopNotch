@@ -1,7 +1,6 @@
 # TopNotch
-![TopNotch Banner](docs/banner.png)
-
 **Version 0.0.1** · Windows 10 (1809+) / Windows 11 · x64
+![TopNotch Banner](docs/banner.png)
 
 TopNotch is a notch-style desktop overlay for Windows: a top-center capsule that expands into a
 control surface for media, system controls, widgets, notifications, the clipboard, and the
