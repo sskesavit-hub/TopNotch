@@ -55,5 +55,5 @@ The installer is per-user (`PrivilegesRequired=lowest`), installs to
 - **Get the app** shows a custom GitHub download QR code (`Assets\qr-code.png`) and a Back button.
 - Deck uses live PC data only (no mock/demo data).
 - Desktop widgets can be dragged out and keep their z-order fix.
-- Android Deck APK is not built in this repository; the PC serves the Deck web app.
+- **Android Deck APK:** available in [**TopNotch Mobile**](https://github.com/sskesavit-hub/TopNotch-Mobile) ([Download `TopNotch_app-release.apk`](https://github.com/sskesavit-hub/TopNotch-Mobile/releases/download/v1.0.0/TopNotch_app-release.apk)), alongside the PC-served Deck web app.
 - See [docs/Release-0.0.1.md](docs/Release-0.0.1.md) for asset sizes and SHA-256 hashes.

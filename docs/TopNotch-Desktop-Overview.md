@@ -320,9 +320,7 @@ The setup EXE is the recommended download.
 - Installer and binaries are unsigned.
 - Deck is LAN-only; cross-network/relay access is not implemented.
 - Self-signed TLS requires certificate trust or client-side bypass.
-- The Android wrapper/APK is scaffolded but not yet built or device-tested.
-- Live phone pairing and end-to-end Deck testing are still pending.
-- Mobile UI intentionally omits local timers/mock data, so some panels are simpler than the desktop equivalents.
+- The Android companion APK (**TopNotch Mobile**) is maintained separately at `https://github.com/sskesavit-hub/TopNotch-Mobile` (`TopNotch_app-release.apk`).
 - Early 0.0.1 release: feature set and UI may change.
 
 ---

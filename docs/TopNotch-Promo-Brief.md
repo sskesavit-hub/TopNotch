@@ -245,8 +245,8 @@ TopNotch 0.0.1 is here. A dynamic-island-style command center for Windows: media
 ## 12. Guardrails — facts the AI must not invent
 
 - **Platform:** Windows 10/11 x64 only. Do not show macOS, Linux, iOS, or a native Android app.
-- **Deck:** LAN-only, browser-based phone companion. No cloud relay, no account, no subscription.
-- **Android APK:** Not released in 0.0.1. Do not show Google Play or an Android app store.
+- **Deck:** LAN-only, browser-based and Android companion (**TopNotch Mobile** at `github.com/sskesavit-hub/TopNotch-Mobile`). No cloud relay, no account, no subscription.
+- **Android APK:** Available via GitHub Releases on **TopNotch Mobile** (`v1.0.0`). Do not show Google Play or an Android app store.
 - **Version:** TopNotch 0.0.1. Do not claim a later version.
 - **Installer:** Unsigned. Do not make code signing or SmartScreen a selling point.
 - **Taskbar:** Optional. Do not claim TopNotch always replaces the Windows taskbar.
