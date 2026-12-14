@@ -39,5 +39,3 @@ Silent install (testing):
 ## Notes
 
 - Installer is unsigned; code signing needs a certificate.
-- NotchPixel proprietary notice is preserved in `NOTICE.txt` and assembly metadata.
-- Do not redistribute this build without permission from the NotchPixel rights holder.

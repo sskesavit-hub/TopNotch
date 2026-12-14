@@ -252,7 +252,6 @@ TopNotch 0.0.1 is here. A dynamic-island-style command center for Windows: media
 - **Taskbar:** Optional. Do not claim TopNotch always replaces the Windows taskbar.
 - **Privacy:** Deck data stays on the local network. Do not claim end-to-end encryption beyond the local TLS setup.
 - **No fake UI:** Use the real feature names and concepts above. Do not invent AI chat, cloud sync, mobile push notifications, or a subscription.
-- **Credit:** TopNotch is an independent customization and extension of NotchPixel by KORE INDUSTRIES.
 
 ---
 

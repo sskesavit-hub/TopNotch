@@ -6,14 +6,6 @@ TopNotch is a notch-style desktop overlay for Windows: a top-center capsule that
 control surface for media, system controls, widgets, notifications, the clipboard, and the
 **TopNotch Deck** — a phone-as-trackpad/music/apps remote served from the PC.
 
-> **Licence and attribution**
-> TopNotch is an independent customization and extension of **NotchPixel** by KORE INDUSTRIES.
-> NotchPixel is proprietary, closed-source software; its licence does not allow decompiling,
-> cracking, or copying/redistributing it, changed or unchanged. Keep this repository private and
-> do not publish source or builds without written permission from the NotchPixel rights holder.
-> See [NOTICE.txt](NOTICE.txt) for the full notice, and `AssemblyMetadata("Notice")` in the
-> assemblies for the embedded attribution.
-
 ## What's here
 
 | Path | Contents |
@@ -25,10 +17,6 @@ control surface for media, system controls, widgets, notifications, the clipboar
 | `installer` | Inno Setup script, wizard art, and build script |
 | `docs` | Desktop overview, promo brief, release notes |
 | `dist` | Build output (git-ignored; release assets are attached to a GitHub release) |
-
-The physical source layout uses `TopNotch` names throughout. Embedded manifest resource logical
-names still begin with `NotchPixel.…` because the obfuscated resource loaders resolve those
-strings; do not rename them without patching the loaders.
 
 ## Build
 

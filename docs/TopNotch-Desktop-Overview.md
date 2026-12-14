@@ -4,7 +4,6 @@
 **Version:** 0.0.1
 **Publisher:** KESAV-DEV
 **Platform:** Windows 10 (1809+) / Windows 11, x64
-**Based on:** NotchPixel by KORE INDUSTRIES
 
 ---
 
@@ -14,7 +13,7 @@ TopNotch is a Windows desktop companion built around a dynamic-island-style "not
 
 The design goal is to keep frequently used information and controls one hover or click away without covering the desktop. The notch stays compact as a pill, expands into a full panel on click, and can spawn separate widget windows that live directly on the desktop.
 
-TopNotch is a heavily extended build of NotchPixel. The interface, feature set, Deck server, mobile web app, installer, and branding are customized for TopNotch 0.0.1.
+The interface, feature set, Deck server, mobile web app, installer, and branding are tailored for TopNotch 0.0.1.
 
 ---
 
@@ -192,7 +191,7 @@ All hotkeys are rebindable.
 
 ### 4.2 Process and window model
 
-- `TopNotch.exe` hosts the notch overlay (`NotchPixel.Overlay`) and the desktop widget windows.
+- `TopNotch.exe` hosts the notch overlay and the desktop widget windows.
 - The overlay is a borderless, topmost top-center window with custom hit-testing for hover/peek/expand.
 - Widgets are separate windows so they can be dragged out and positioned independently.
 - The Deck server runs in-process and is started/stopped with the app.
@@ -333,7 +332,7 @@ The setup EXE is the recommended download.
 - **About:** About
 - **Product:** TopNotch 0.0.1
 - **Publisher:** KESAV-DEV
-- **Copyright:** © 2026 KESAV-DEV. Based on NotchPixel, copyright © 2026 KORE INDUSTRIES.
+- **Copyright:** © 2026 KESAV-DEV.
 - **Assembly version:** 0.0.1.0
 
-TopNotch is an independent customization and extension of NotchPixel. All third-party libraries and components remain the property of their respective owners.
+All third-party libraries and components remain the property of their respective owners.
