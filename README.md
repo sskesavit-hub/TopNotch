@@ -6,7 +6,6 @@ TopNotch is a notch-style desktop overlay for Windows: a top-center capsule that
 control surface for media, system controls, widgets, notifications, the clipboard, and the
 **TopNotch Deck** — a phone-as-trackpad/music/apps remote served from the PC.
 
-## Promo Video
 
 [![TopNotch Promo Preview](docs/media/promo-preview.gif)](docs/media/topnotch-promo.mp4)
 
