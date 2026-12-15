@@ -16,6 +16,3 @@ publish/
 # OS
 Thumbs.db
 desktop.ini
-
-# Local media
-docs/media/*.mp4
