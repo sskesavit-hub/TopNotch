@@ -7046,7 +7046,7 @@ public sealed class XE : IDisposable
 		CardPanel[] array = vtH;
 		float num3 = vej.j();
 		float num4 = (P_4 ? (vej.n() + 10f) : 0f);
-		float num5 = num4 + (float)num * vej.n() + 10f;
+		float num5 = num4 + (float)num * vej.n() + 10f + vej.n() + 10f;
 		float num6 = P_1.MidX - num5 / 2f + num4;
 		vtU = num6 - num4 - vej.n() / 2f;
 		float num7 = P_1.Top + vej.b() + num3 / 2f;
@@ -7081,10 +7081,13 @@ public sealed class XE : IDisposable
 			o__dup101440(IslandHit.Tab, SKRect.Create(num10 - vej.n() / 2f, P_1.Top, vej.n(), vej.b() + num3 + 8f), (int)array[num9]);
 		}
 		float num12 = num6 + (float)num * vej.n() + 10f;
+		float num13 = num12 + vej.n() + 10f;
 		ven.Color = veu.WithAlpha((byte)(46f * P_3));
-		P_0.DrawRect(SKRect.Create(num12 - vej.n() / 2f - 5f - 0.5f, num7 - num3 * 0.45f, 1f, num3 * 0.9f), ven);
+		P_0.DrawRect(SKRect.Create(num13 - vej.n() / 2f - 5f - 0.5f, num7 - num3 * 0.45f, 1f, num3 * 0.9f), ven);
 		XM.o__dup101902(P_0, LucideIcon.Gear, num12, num7, num3 * 1.15f, veu.WithAlpha((byte)(102f * P_3)));
 		o__dup101440(IslandHit.Settings, SKRect.Create(num12 - vej.n() / 2f, P_1.Top, vej.n(), vej.b() + num3 + 8f));
+		XM.o__dup101902(P_0, LucideIcon.Image, num13, num7, num3 * 1.15f, veu.WithAlpha((byte)(102f * P_3)));
+		o__dup101440(IslandHit.Wallpaper, SKRect.Create(num13 - vej.n() / 2f, P_1.Top, vej.n(), vej.b() + num3 + 8f));
 	}
 
 	private void Q__dup101733(SKCanvas P_0, float P_1, float P_2, float P_3, float P_4)

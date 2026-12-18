@@ -117,5 +117,6 @@ public enum IslandHit
 	PrivacyDot,
 	NoticeIcon,
 	ShelfSelect,
-	ShelfSelectAll
+	ShelfSelectAll,
+	Wallpaper
 }

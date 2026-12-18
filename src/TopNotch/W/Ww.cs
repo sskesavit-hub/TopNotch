@@ -34,6 +34,7 @@ using NotchPixel.Platform;
 using NotchPixel.Scene;
 using NotchPixel.Services;
 using NotchPixel.Taskbar;
+using NotchPixel.Wallpaper;
 using Q;
 using R;
 using SkiaSharp;
@@ -7524,6 +7525,13 @@ internal sealed class Ww : IDisposable
 	public int d__dup102737()
 	{
 		O__dup102739();
+		try
+		{
+			WallpaperManager.Initialize();
+		}
+		catch
+		{
+		}
 		Wf wf = A__dup102735();
 		DefaultInterpolatedStringHandler defaultInterpolatedStringHandler = new DefaultInterpolatedStringHandler(34, 3);
 		defaultInterpolatedStringHandler.AppendLiteral(A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.RR());
@@ -8924,6 +8932,9 @@ internal sealed class Ww : IDisposable
 		case IslandHit.Settings:
 			b__dup102764();
 			break;
+		case IslandHit.Wallpaper:
+			WallpaperManager.OpenPicker();
+			break;
 		case IslandHit.PrivacyDot:
 			P_0.S();
 			v__dup102594(A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.RJ(), A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.Rm());
@@ -9314,6 +9325,13 @@ internal sealed class Ww : IDisposable
 
 	public void T__dup102761()
 	{
+		try
+		{
+			WallpaperManager.Shutdown();
+		}
+		catch
+		{
+		}
 		try
 		{
 			KR?.C();
@@ -11036,6 +11054,13 @@ internal sealed class Ww : IDisposable
 
 	public void Dispose()
 	{
+		try
+		{
+			WallpaperManager.Shutdown();
+		}
+		catch
+		{
+		}
 		if (Volatile.Read(in hn) == 1)
 		{
 			WI.o__dup100323(() => Volatile.Read(in cA));
@@ -13822,6 +13847,7 @@ internal sealed class Ww : IDisposable
 		case IslandHit.ClipboardRemove:
 		case IslandHit.ShelfShare:
 		case IslandHit.Settings:
+		case IslandHit.Wallpaper:
 		case IslandHit.ClipboardPin:
 		case IslandHit.TrialBuy:
 		case IslandHit.TrialShelf:

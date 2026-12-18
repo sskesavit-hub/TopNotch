@@ -1,13 +1,20 @@
 # TopNotch 0.0.1 — release notes
 
-Built from the renamed `TopNotch` source tree (`src\TopNotch.slnx`) on 11 December 2026.
+Built from the renamed `TopNotch` source tree (`src\TopNotch.slnx`) on 18 December 2026, including static and live wallpaper support.
 
 ## Assets
 
 | Asset | Size (bytes) | SHA-256 |
 | --- | --- | --- |
-| `TopNotch-Setup-0.0.1.exe` | 91,202,565 | `7E27096F96929C90BD3C3DF5814CD3EA9C1ABC65D827FD60FCAE2B15DB904933` |
-| `TopNotch-Portable-win-x64.zip` | 90,737,270 | `B4F0DAD73C2595D83C25063520276E1097E091D823EA338059C4445EA477FB83` |
+| `TopNotch-Setup-0.0.1.exe` | 91,229,981 | `6F451362DA88FECAF6D1F1FDDF4A99ACD69C7B52B3C666D17A5F83528BEBAD36` |
+| `TopNotch-Portable-win-x64.zip` | 90,769,877 | `994DCB6B5313E5841A2AFD22C7F6A747B81DA2DF135E8822C6F2D4F068CF233F` |
+
+## Wallpaper features
+
+- **Notch wallpaper icon:** opens the TopNotch wallpaper picker from the notch, next to the settings gear.
+- **Static wallpapers:** optimizes the chosen image to the primary monitor resolution as a high-quality JPEG and applies it as the Windows desktop wallpaper.
+- **Live wallpapers:** plays GIF animations or muted video (MP4, WMV, AVI, MOV, M4V, MPG) behind desktop icons in a wallpaper overlay.
+- **Optimization and controls:** GIF frame/rate and memory limits, a watchdog that re-attaches the overlay if Explorer recreates the desktop host, optional pause when a fullscreen app covers the desktop, pause on battery and session lock, plus restore-previous-wallpaper on exit and stop.
 
 Rebuild with:
 

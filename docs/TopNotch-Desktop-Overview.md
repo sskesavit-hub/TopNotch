@@ -173,6 +173,15 @@ All hotkeys are rebindable.
 - Per-widget visibility and placement.
 - **22 languages**, with automatic language detection and manual override.
 
+### 3.17 Wallpapers
+
+- **Notch wallpaper icon:** next to the settings gear, opens the wallpaper picker.
+- **Static wallpaper:** choose an image; TopNotch optimizes it to the primary monitor size as a JPEG and applies it as the desktop wallpaper.
+- **Live wallpaper:** run a GIF or video (MP4, WMV, AVI, MOV, M4V, MPG) as a muted, looping desktop background behind icons.
+- **Optimization:** GIFs are frame-capped, resampled to the chosen 12/15/24/30 fps, and kept within a memory budget; video is decoded muted and matched to the desktop.
+- **Power and restore controls:** pause live playback when covered by a fullscreen app, on battery, or while the session is locked; restore the previous wallpaper when stopped or on exit.
+- **Resilient overlay:** re-attaches automatically if Explorer recreates its desktop worker window.
+
 ---
 
 ## 4. How it works
@@ -291,7 +300,6 @@ Run `TopNotch-Setup-0.0.1.exe`:
 ### 7.2 Portable options
 
 - `TopNotch-Portable-win-x64.zip` — unpack and run.
-- `TopNotch-Standalone-win-x64.exe` — single self-contained executable.
 
 ### 7.3 Practical requirements
 
@@ -306,9 +314,8 @@ Run `TopNotch-Setup-0.0.1.exe`:
 
 | Artifact | Size | SHA-256 |
 |---|---|---|
-| `TopNotch-Setup-0.0.1.exe` | 90,589,538 bytes | `977CFB0CF69D12EB78F814866213AA3ED9BF3A60B1F3A3143390D6E37A544931` |
-| `TopNotch-Portable-win-x64.zip` | 90,647,758 bytes | `8DEF591CDDBB1DA46B04560EF7D7B7DD820783EDABEBCAADF1F88574B14A2476` |
-| `TopNotch-Standalone-win-x64.exe` | 96,657,900 bytes | `5E7B353FA07CAF3F39956B06AC3552AC0CD92F95D10BBAD50E02C66609BBB2CC` |
+| `TopNotch-Setup-0.0.1.exe` | 91,229,981 bytes | `6F451362DA88FECAF6D1F1FDDF4A99ACD69C7B52B3C666D17A5F83528BEBAD36` |
+| `TopNotch-Portable-win-x64.zip` | 90,769,877 bytes | `994DCB6B5313E5841A2AFD22C7F6A747B81DA2DF135E8822C6F2D4F068CF233F` |
 
 The setup EXE is the recommended download.
 
