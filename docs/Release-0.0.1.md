@@ -13,8 +13,11 @@ Built from the `master` branch of the `TopNotch` source tree (`src\TopNotch.slnx
 
 - **Notch wallpaper icon:** opens the TopNotch wallpaper gallery from the notch, next to the settings gear.
 - **Folder-based gallery:** add a folder of images and the gallery shows only those images (`.jpg`, `.jpeg`, `.jfif`, `.png`, `.bmp`, `.webp`). Built-in wallpapers and live wallpapers are gone.
-- **Animated popup:** the gallery fades in while its strip scales up (0.92 → 1 with a light back-ease) and slides into place, with the status pill and cards fading in on a short stagger. Closing fades and scales the strip out. If Windows animation effects are disabled, only a short fade is used.
+- **Liquid open/close:** the gallery opens and closes with the same liquid animation as the notch settings window, targeting the gallery strip's screen rectangle and corner radius. The transparent gallery window appears only once the liquid open completes and hides the moment the close starts.
+- **Live theme:** the gallery and the Settings wallpaper card follow the currently selected TopNotch surface and accent theme (including glass vs. opaque fill alpha and higher-contrast text), updating live when the theme changes.
+- **Scrolling and keyboard:** the gallery strip shows a slim horizontal scrollbar and scrolls with the mouse wheel, `Home`/`End`, `PageUp`/`PageDown`, and `←`/`→` focus movement. `Enter`/`Space` apply the focused card, and `Esc` or clicking outside closes the gallery.
 - **One-click static apply:** clicking an image optimizes it for the primary desktop as a high-quality JPEG and applies it as the Windows desktop wallpaper.
+- **No file names:** gallery cards, focus pills, flash messages, and Settings status copy never show image file names or folder paths. Failed applies show a generic message; successful applies keep the resulting image dimensions.
 - **Settings:** a dark **Wallpaper** section with the **Static** mode pill, **Add folder…**, **Open gallery**, and a JPEG quality slider (60–95%).
 
 Rebuild with:

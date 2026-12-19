@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -12,6 +11,7 @@ namespace NotchPixel.Wallpaper;
 /// <summary>
 /// Simple static-only wallpaper settings card embedded into the TopNotch Settings window.
 /// Add wallpaper folders, open the gallery, and tune the JPEG quality used when applying.
+/// Colors follow the live TopNotch theme and no folder or file names are shown.
 /// </summary>
 internal sealed class WallpaperSettingsPage : UserControl
 {
@@ -23,27 +23,7 @@ internal sealed class WallpaperSettingsPage : UserControl
 
 	private const int MaxQuality = 95;
 
-	private static readonly SolidColorBrush PrimaryBrush = MakeBrush(239, 237, 232);
-
-	private static readonly SolidColorBrush SecondaryBrush = MakeBrush(185, 182, 174);
-
-	private static readonly SolidColorBrush MutedBrush = MakeBrush(125, 123, 118);
-
-	private static readonly SolidColorBrush DarkTextBrush = MakeBrush(12, 12, 14);
-
-	private static readonly SolidColorBrush CardBrush = MakeBrush(18, 18, 21);
-
-	private static readonly SolidColorBrush SubtleBorderBrush = ArgbBrush(26, 239, 237, 232);
-
-	private static readonly SolidColorBrush ControlBorderBrush = ArgbBrush(38, 239, 237, 232);
-
-	private static readonly SolidColorBrush SubtleFillBrush = ArgbBrush(12, 239, 237, 232);
-
-	private static readonly SolidColorBrush HoverFillBrush = ArgbBrush(28, 239, 237, 232);
-
-	private static readonly SolidColorBrush AccentBrush = MakeBrush(91, 214, 138);
-
-	private static readonly SolidColorBrush TrackBrush = MakeBrush(52, 52, 58);
+	private const string ApplyFailedMessage = "Could not apply that wallpaper. Try another image.";
 
 	private static readonly FontFamily BodyFont = new("Segoe UI Variable Text, Segoe UI");
 
@@ -52,6 +32,8 @@ internal sealed class WallpaperSettingsPage : UserControl
 	private readonly TextBlock _statusText;
 
 	private readonly TextBlock _qualityValueText;
+
+	private readonly Border _staticPill;
 
 	private Border _qualityFill = null!;
 
@@ -82,8 +64,9 @@ internal sealed class WallpaperSettingsPage : UserControl
 		Focusable = false;
 		Margin = new Thickness(0.0, 8.0, 0.0, 12.0);
 		FontFamily = BodyFont;
-		Foreground = PrimaryBrush;
 		TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
+		SetResourceReference(Control.ForegroundProperty, "WpPrimary");
+		ApplyTheme();
 
 		StackPanel root = new()
 		{
@@ -98,28 +81,31 @@ internal sealed class WallpaperSettingsPage : UserControl
 			VerticalAlignment = VerticalAlignment.Center,
 			Margin = new Thickness(0.0, 0.0, 0.0, 12.0)
 		};
-		modeRow.Children.Add(new Border
+		_staticPill = new Border
 		{
-			Background = PrimaryBrush,
 			CornerRadius = new CornerRadius(14.0),
 			Padding = new Thickness(16.0, 5.0, 16.0, 5.0),
-			VerticalAlignment = VerticalAlignment.Center,
-			Child = new TextBlock
-			{
-				Text = "Static",
-				FontSize = 12.0,
-				FontWeight = FontWeights.SemiBold,
-				Foreground = DarkTextBrush
-			}
-		});
-		modeRow.Children.Add(new TextBlock
+			VerticalAlignment = VerticalAlignment.Center
+		};
+		_staticPill.SetResourceReference(Border.BackgroundProperty, "WpAccent");
+		TextBlock staticText = new()
+		{
+			Text = "Static",
+			FontSize = 12.0,
+			FontWeight = FontWeights.SemiBold
+		};
+		staticText.SetResourceReference(TextBlock.ForegroundProperty, "WpOnAccent");
+		_staticPill.Child = staticText;
+		modeRow.Children.Add(_staticPill);
+		TextBlock modeHint = new()
 		{
 			Text = "Static wallpaper only",
 			FontSize = 12.0,
-			Foreground = MutedBrush,
 			VerticalAlignment = VerticalAlignment.Center,
 			Margin = new Thickness(12.0, 0.0, 0.0, 0.0)
-		});
+		};
+		modeHint.SetResourceReference(TextBlock.ForegroundProperty, "WpMuted");
+		modeRow.Children.Add(modeHint);
 		root.Children.Add(modeRow);
 
 		// Folder library card.
@@ -129,30 +115,30 @@ internal sealed class WallpaperSettingsPage : UserControl
 		{
 			Text = "Wallpaper folders",
 			FontSize = 13.5,
-			FontWeight = FontWeights.SemiBold,
-			Foreground = PrimaryBrush
+			FontWeight = FontWeights.SemiBold
 		};
+		folderTitle.SetResourceReference(TextBlock.ForegroundProperty, "WpPrimary");
 		folderContent.Children.Add(folderTitle);
 
 		TextBlock folderDescription = new()
 		{
 			Text = "Pick a folder of images. The gallery shows only the images from your added folders.",
 			FontSize = 11.5,
-			Foreground = MutedBrush,
 			Margin = new Thickness(0.0, 4.0, 0.0, 0.0),
 			TextWrapping = TextWrapping.Wrap,
 			LineHeight = 16.0
 		};
+		folderDescription.SetResourceReference(TextBlock.ForegroundProperty, "WpMuted");
 		folderContent.Children.Add(folderDescription);
 
 		_libraryText = new TextBlock
 		{
 			FontSize = 11.5,
-			Foreground = SecondaryBrush,
 			Margin = new Thickness(0.0, 10.0, 0.0, 0.0),
 			TextWrapping = TextWrapping.Wrap,
-			Text = "No images yet — add a folder to get started."
+			Text = "No images yet \u2014 add a folder to get started."
 		};
+		_libraryText.SetResourceReference(TextBlock.ForegroundProperty, "WpSecondary");
 		folderContent.Children.Add(_libraryText);
 
 		StackPanel buttonRow = new()
@@ -160,7 +146,7 @@ internal sealed class WallpaperSettingsPage : UserControl
 			Orientation = Orientation.Horizontal,
 			Margin = new Thickness(0.0, 12.0, 0.0, 0.0)
 		};
-		Button addButton = CreateButton("Add folder…", primary: true);
+		Button addButton = CreateButton("Add folder\u2026", primary: true);
 		addButton.Margin = new Thickness(0.0, 0.0, 8.0, 0.0);
 		addButton.Click += OnAddFolderClick;
 		buttonRow.Children.Add(addButton);
@@ -172,24 +158,25 @@ internal sealed class WallpaperSettingsPage : UserControl
 		_statusText = new TextBlock
 		{
 			FontSize = 11.5,
-			Foreground = MutedBrush,
 			Margin = new Thickness(0.0, 10.0, 0.0, 0.0),
 			TextWrapping = TextWrapping.Wrap,
 			LineHeight = 16.0,
 			Text = "Pick a folder of images, then choose a wallpaper in the gallery."
 		};
+		_statusText.SetResourceReference(TextBlock.ForegroundProperty, "WpMuted");
 		folderContent.Children.Add(_statusText);
 
-		root.Children.Add(new Border
+		Border folderCard = new()
 		{
-			Background = CardBrush,
-			BorderBrush = SubtleBorderBrush,
 			BorderThickness = new Thickness(1.0),
 			CornerRadius = new CornerRadius(12.0),
 			Padding = new Thickness(16.0),
 			Margin = new Thickness(0.0, 0.0, 0.0, 10.0),
 			Child = folderContent
-		});
+		};
+		folderCard.SetResourceReference(Border.BackgroundProperty, "WpCard");
+		folderCard.SetResourceReference(Border.BorderBrushProperty, "WpCardBorder");
+		root.Children.Add(folderCard);
 
 		// Quality card.
 		StackPanel qualityContent = new();
@@ -198,20 +185,20 @@ internal sealed class WallpaperSettingsPage : UserControl
 		{
 			Text = "Image quality",
 			FontSize = 13.5,
-			FontWeight = FontWeights.SemiBold,
-			Foreground = PrimaryBrush
+			FontWeight = FontWeights.SemiBold
 		};
+		qualityTitle.SetResourceReference(TextBlock.ForegroundProperty, "WpPrimary");
 		qualityContent.Children.Add(qualityTitle);
 
 		_qualityValueText = new TextBlock
 		{
 			FontSize = 12.5,
 			FontWeight = FontWeights.SemiBold,
-			Foreground = PrimaryBrush,
 			VerticalAlignment = VerticalAlignment.Center,
 			Margin = new Thickness(12.0, 0.0, 0.0, 0.0),
 			MinWidth = 36.0
 		};
+		_qualityValueText.SetResourceReference(TextBlock.ForegroundProperty, "WpPrimary");
 
 		StackPanel qualityRow = new()
 		{
@@ -226,22 +213,23 @@ internal sealed class WallpaperSettingsPage : UserControl
 		{
 			Text = "60% is smallest, 95% is sharpest. Re-apply a wallpaper to use a new value.",
 			FontSize = 11.5,
-			Foreground = MutedBrush,
 			Margin = new Thickness(0.0, 10.0, 0.0, 0.0),
 			TextWrapping = TextWrapping.Wrap,
 			LineHeight = 16.0
 		};
+		qualityNote.SetResourceReference(TextBlock.ForegroundProperty, "WpMuted");
 		qualityContent.Children.Add(qualityNote);
 
-		root.Children.Add(new Border
+		Border qualityCard = new()
 		{
-			Background = CardBrush,
-			BorderBrush = SubtleBorderBrush,
 			BorderThickness = new Thickness(1.0),
 			CornerRadius = new CornerRadius(12.0),
 			Padding = new Thickness(16.0),
 			Child = qualityContent
-		});
+		};
+		qualityCard.SetResourceReference(Border.BackgroundProperty, "WpCard");
+		qualityCard.SetResourceReference(Border.BorderBrushProperty, "WpCardBorder");
+		root.Children.Add(qualityCard);
 
 		SetQualitySlider(_quality, persist: false);
 
@@ -261,6 +249,63 @@ internal sealed class WallpaperSettingsPage : UserControl
 		Unloaded += OnUnloaded;
 	}
 
+	private static SolidColorBrush Frozen(Color color)
+	{
+		SolidColorBrush brush = new(color);
+		brush.Freeze();
+		return brush;
+	}
+
+	private void ApplyTheme()
+	{
+		WallpaperTheme theme = WallpaperManager.GetTheme();
+		Color surface = theme.Surface;
+		Color primary = theme.TextPrimary;
+		Color secondary = theme.TextSecondary;
+		Color muted = theme.TextMuted;
+		Color accent = theme.Accent;
+		Resources["WpPrimary"] = Frozen(primary);
+		Resources["WpSecondary"] = Frozen(secondary);
+		Resources["WpMuted"] = Frozen(muted);
+		Resources["WpCard"] = Frozen(theme.Blend(surface, primary, 0.045));
+		Resources["WpCardBorder"] = Frozen(Color.FromArgb(26, 255, 255, 255));
+		Resources["WpFill"] = Frozen(Color.FromArgb(12, 255, 255, 255));
+		Resources["WpHoverFill"] = Frozen(Color.FromArgb(28, 255, 255, 255));
+		Resources["WpControlBorder"] = Frozen(Color.FromArgb(38, 255, 255, 255));
+		Resources["WpAccent"] = Frozen(accent);
+		Resources["WpAccentHover"] = Frozen(theme.Blend(accent, Colors.White, 0.16));
+		Resources["WpOnAccent"] = Frozen(theme.OnAccent);
+		Resources["WpTrack"] = Frozen(Color.FromArgb(22, 255, 255, 255));
+		Resources["WpThumb"] = Frozen(primary);
+	}
+
+	private void OnThemeChanged()
+	{
+		try
+		{
+			if (Dispatcher.CheckAccess())
+			{
+				if (!_closed)
+				{
+					ApplyTheme();
+				}
+			}
+			else
+			{
+				Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(() =>
+				{
+					if (!_closed)
+					{
+						ApplyTheme();
+					}
+				}));
+			}
+		}
+		catch
+		{
+		}
+	}
+
 	private Grid CreateQualityBar()
 	{
 		Grid hit = new()
@@ -272,22 +317,23 @@ internal sealed class WallpaperSettingsPage : UserControl
 			VerticalAlignment = VerticalAlignment.Center
 		};
 
-		hit.Children.Add(new Border
+		Border track = new()
 		{
 			Height = 4.0,
 			CornerRadius = new CornerRadius(2.0),
-			Background = TrackBrush,
 			VerticalAlignment = VerticalAlignment.Center
-		});
+		};
+		track.SetResourceReference(Border.BackgroundProperty, "WpTrack");
+		hit.Children.Add(track);
 
 		_qualityFill = new Border
 		{
 			Height = 4.0,
 			CornerRadius = new CornerRadius(2.0),
-			Background = AccentBrush,
 			HorizontalAlignment = HorizontalAlignment.Left,
 			VerticalAlignment = VerticalAlignment.Center
 		};
+		_qualityFill.SetResourceReference(Border.BackgroundProperty, "WpAccent");
 		hit.Children.Add(_qualityFill);
 
 		_qualityThumb = new Border
@@ -295,11 +341,11 @@ internal sealed class WallpaperSettingsPage : UserControl
 			Width = ThumbSize,
 			Height = ThumbSize,
 			CornerRadius = new CornerRadius(ThumbSize / 2.0),
-			Background = PrimaryBrush,
 			HorizontalAlignment = HorizontalAlignment.Left,
 			VerticalAlignment = VerticalAlignment.Center,
 			IsHitTestVisible = false
 		};
+		_qualityThumb.SetResourceReference(Border.BackgroundProperty, "WpThumb");
 		hit.Children.Add(_qualityThumb);
 
 		hit.MouseLeftButtonDown += (_, e) =>
@@ -383,7 +429,7 @@ internal sealed class WallpaperSettingsPage : UserControl
 			UpdateLibraryInfo(force: true);
 			if (added > 0)
 			{
-				SetLocalStatus("Added " + added + (added == 1 ? " image" : " images") + " from " + Path.GetFileName(folder) + ". Open the gallery to apply one.");
+				SetLocalStatus("Added " + added + (added == 1 ? " image." : " images.") + " Open the gallery to apply one.");
 			}
 			else
 			{
@@ -439,6 +485,38 @@ internal sealed class WallpaperSettingsPage : UserControl
 		}
 	}
 
+	internal static string SanitizeStatusMessage(string? message)
+	{
+		if (string.IsNullOrWhiteSpace(message))
+		{
+			return "";
+		}
+		string trimmed = message.Trim();
+		if (trimmed.StartsWith("Could not apply wallpaper", StringComparison.OrdinalIgnoreCase)
+			|| trimmed.StartsWith("The selected image file could not be found", StringComparison.OrdinalIgnoreCase)
+			|| trimmed.IndexOf(":\\", StringComparison.Ordinal) >= 0
+			|| trimmed.IndexOf('\\') >= 0
+			|| trimmed.IndexOf('/') >= 0
+			|| ContainsImageExtension(trimmed))
+		{
+			return ApplyFailedMessage;
+		}
+		return trimmed;
+	}
+
+	private static bool ContainsImageExtension(string text)
+	{
+		string[] extensions = { ".png", ".jpg", ".jpeg", ".webp", ".jfif", ".bmp", ".gif" };
+		foreach (string ext in extensions)
+		{
+			if (text.IndexOf(ext, StringComparison.OrdinalIgnoreCase) >= 0)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
 	private void RefreshStatus()
 	{
 		WallpaperStatus status = WallpaperManager.GetStatus();
@@ -454,7 +532,8 @@ internal sealed class WallpaperSettingsPage : UserControl
 		}
 		if (!string.IsNullOrWhiteSpace(status.StatusMessage))
 		{
-			_statusText.Text = status.StatusMessage;
+			string safe = SanitizeStatusMessage(status.StatusMessage);
+			_statusText.Text = safe.Length > 0 ? safe : "Pick a folder of images, then choose a wallpaper in the gallery.";
 			return;
 		}
 		_statusText.Text = "Pick a folder of images, then choose a wallpaper in the gallery.";
@@ -465,9 +544,9 @@ internal sealed class WallpaperSettingsPage : UserControl
 		try
 		{
 			long stamp = 0;
-			if (File.Exists(WallpaperLibrary.LibraryFile))
+			if (System.IO.File.Exists(WallpaperLibrary.LibraryFile))
 			{
-				FileInfo info = new(WallpaperLibrary.LibraryFile);
+				System.IO.FileInfo info = new(WallpaperLibrary.LibraryFile);
 				stamp = info.LastWriteTimeUtc.Ticks ^ info.Length;
 			}
 			if (!force && stamp == _libraryStamp)
@@ -481,7 +560,7 @@ internal sealed class WallpaperSettingsPage : UserControl
 		{
 		}
 		_libraryText.Text = _libraryCount <= 0
-			? "No images yet — add a folder to get started."
+			? "No images yet \u2014 add a folder to get started."
 			: _libraryCount + (_libraryCount == 1 ? " image in your folders" : " images in your folders");
 	}
 
@@ -517,6 +596,8 @@ internal sealed class WallpaperSettingsPage : UserControl
 	{
 		_closed = false;
 		WallpaperManager.StateChanged += OnManagerStateChanged;
+		WallpaperManager.ThemeChanged += OnThemeChanged;
+		ApplyTheme();
 		_stateTimer.Start();
 		UpdateLibraryInfo(force: true);
 		RefreshStatus();
@@ -528,6 +609,7 @@ internal sealed class WallpaperSettingsPage : UserControl
 		_stateTimer.Stop();
 		_localStatusTimer.Stop();
 		WallpaperManager.StateChanged -= OnManagerStateChanged;
+		WallpaperManager.ThemeChanged -= OnThemeChanged;
 	}
 
 	private static Button CreateButton(string text, bool primary)
@@ -538,14 +620,21 @@ internal sealed class WallpaperSettingsPage : UserControl
 			FontFamily = BodyFont,
 			FontSize = 12.5,
 			FontWeight = FontWeights.SemiBold,
-			Foreground = primary ? DarkTextBrush : PrimaryBrush,
-			Background = primary ? PrimaryBrush : SubtleFillBrush,
-			BorderBrush = primary ? Brushes.Transparent : ControlBorderBrush,
 			BorderThickness = new Thickness(1.0),
 			Padding = new Thickness(16.0, 8.0, 16.0, 8.0),
 			Cursor = Cursors.Hand,
 			Focusable = false
 		};
+		button.SetResourceReference(Control.ForegroundProperty, primary ? "WpOnAccent" : "WpPrimary");
+		button.SetResourceReference(Control.BackgroundProperty, primary ? "WpAccent" : "WpFill");
+		if (primary)
+		{
+			button.BorderBrush = Brushes.Transparent;
+		}
+		else
+		{
+			button.SetResourceReference(Control.BorderBrushProperty, "WpControlBorder");
+		}
 
 		FrameworkElementFactory border = new(typeof(Border));
 		border.SetValue(Border.CornerRadiusProperty, new CornerRadius(10.0));
@@ -567,7 +656,7 @@ internal sealed class WallpaperSettingsPage : UserControl
 			Property = UIElement.IsMouseOverProperty,
 			Value = true
 		};
-		hover.Setters.Add(new Setter(Control.BackgroundProperty, primary ? MakeBrush(255, 255, 255) : HoverFillBrush));
+		hover.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension(primary ? "WpAccentHover" : "WpHoverFill")));
 		template.Triggers.Add(hover);
 		Trigger pressed = new()
 		{
@@ -588,17 +677,36 @@ internal sealed class WallpaperSettingsPage : UserControl
 		return button;
 	}
 
-	private static SolidColorBrush MakeBrush(byte r, byte g, byte b)
-	{
-		SolidColorBrush brush = new(Color.FromRgb(r, g, b));
-		brush.Freeze();
-		return brush;
-	}
+	// ------------------------------------------------------------------
+	// Test hooks
+	// ------------------------------------------------------------------
 
-	private static SolidColorBrush ArgbBrush(byte a, byte r, byte g, byte b)
+	internal string StatusMessageText => _statusText.Text;
+
+	internal string LibraryMessageText => _libraryText.Text;
+
+	internal Color ThemeCardColor => ((SolidColorBrush)Resources["WpCard"]).Color;
+
+	internal Color ThemeAccentColor => ((SolidColorBrush)Resources["WpAccent"]).Color;
+
+	internal Color ThemeOnAccentColor => ((SolidColorBrush)Resources["WpOnAccent"]).Color;
+
+	internal Color ThemePrimaryTextColor => ((SolidColorBrush)Resources["WpPrimary"]).Color;
+
+	internal Color ThemeSecondaryTextColor => ((SolidColorBrush)Resources["WpSecondary"]).Color;
+
+	internal Color ThemeMutedTextColor => ((SolidColorBrush)Resources["WpMuted"]).Color;
+
+	internal Color ThemeStaticPillColor => ((SolidColorBrush)_staticPill.Background).Color;
+
+	internal Color ThemeSliderFillColor => ((SolidColorBrush)_qualityFill.Background).Color;
+
+	internal Color ThemeSliderThumbColor => ((SolidColorBrush)_qualityThumb.Background).Color;
+
+	internal Color ThemeStatusTextColor => ((SolidColorBrush)_statusText.Foreground).Color;
+
+	internal void RefreshStatusForTest()
 	{
-		SolidColorBrush brush = new(Color.FromArgb(a, r, g, b));
-		brush.Freeze();
-		return brush;
+		RefreshStatus();
 	}
 }

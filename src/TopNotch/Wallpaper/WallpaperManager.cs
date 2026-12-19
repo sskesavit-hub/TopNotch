@@ -63,7 +63,112 @@ internal static class WallpaperManager
 
 	private static WallpaperGalleryWindow? _gallery;
 
+	private static Func<WallpaperTheme>? _themeProvider;
+
+	private static Action<WallpaperScreenRect, float, Action>? _openAnimator;
+
+	private static Action<WallpaperScreenRect, float>? _closeAnimator;
+
 	public static event Action? StateChanged;
+
+	public static event Action? ThemeChanged;
+
+	/// <summary>
+	/// Registers the host pieces that only the app assembly can provide: the live theme
+	/// snapshot and the liquid open/close animation used by the notch settings window.
+	/// Passing null restores the standalone fallback (default theme, instant open/close).
+	/// </summary>
+	public static void RegisterHost(
+		Func<WallpaperTheme>? themeProvider,
+		Action<WallpaperScreenRect, float, Action>? openAnimator,
+		Action<WallpaperScreenRect, float>? closeAnimator)
+	{
+		lock (Sync)
+		{
+			_themeProvider = themeProvider;
+			_openAnimator = openAnimator;
+			_closeAnimator = closeAnimator;
+		}
+		NotifyThemeChanged();
+	}
+
+	public static WallpaperTheme GetTheme()
+	{
+		Func<WallpaperTheme>? provider;
+		lock (Sync)
+		{
+			provider = _themeProvider;
+		}
+		if (provider != null)
+		{
+			try
+			{
+				return provider();
+			}
+			catch (Exception ex)
+			{
+				WallpaperDiagnostics.Log("Wallpaper theme provider failed: " + ex.Message);
+			}
+		}
+		return WallpaperTheme.Default;
+	}
+
+	public static void NotifyThemeChanged()
+	{
+		try
+		{
+			ThemeChanged?.Invoke();
+		}
+		catch
+		{
+		}
+	}
+
+	internal static bool TryOpenAnimated(WallpaperScreenRect rect, float radius, Action completed)
+	{
+		Action<WallpaperScreenRect, float, Action>? animator;
+		lock (Sync)
+		{
+			animator = _openAnimator;
+		}
+		if (animator == null)
+		{
+			return false;
+		}
+		try
+		{
+			animator(rect, radius, completed);
+			return true;
+		}
+		catch (Exception ex)
+		{
+			WallpaperDiagnostics.Log("Wallpaper open animation failed: " + ex.Message);
+			return false;
+		}
+	}
+
+	internal static bool TryCloseAnimated(WallpaperScreenRect rect, float radius)
+	{
+		Action<WallpaperScreenRect, float>? animator;
+		lock (Sync)
+		{
+			animator = _closeAnimator;
+		}
+		if (animator == null)
+		{
+			return false;
+		}
+		try
+		{
+			animator(rect, radius);
+			return true;
+		}
+		catch (Exception ex)
+		{
+			WallpaperDiagnostics.Log("Wallpaper close animation failed: " + ex.Message);
+			return false;
+		}
+	}
 
 	public static void Initialize()
 	{
@@ -296,18 +401,21 @@ internal static class WallpaperManager
 		}
 		try
 		{
+			if (_gallery != null && !_gallery.IsClosing && !_gallery.IsWindowClosed)
+			{
+				_gallery.ShowAnimated();
+				return;
+			}
 			if (_gallery != null)
 			{
-				if (!_gallery.IsVisible)
+				try
 				{
-					_gallery.Show();
+					_gallery.ForceClose();
 				}
-				if (_gallery.WindowState == System.Windows.WindowState.Minimized)
+				catch
 				{
-					_gallery.WindowState = System.Windows.WindowState.Normal;
 				}
-				_gallery.Activate();
-				return;
+				_gallery = null;
 			}
 			WallpaperGalleryWindow gallery = new();
 			_gallery = gallery;
@@ -318,8 +426,7 @@ internal static class WallpaperManager
 					_gallery = null;
 				}
 			};
-			gallery.Show();
-			gallery.Activate();
+			gallery.ShowAnimated();
 		}
 		catch (Exception ex)
 		{
@@ -339,7 +446,7 @@ internal static class WallpaperManager
 		{
 			try
 			{
-				gallery.Close();
+				gallery.ForceClose();
 			}
 			catch
 			{

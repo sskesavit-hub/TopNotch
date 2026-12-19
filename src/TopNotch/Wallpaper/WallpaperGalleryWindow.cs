@@ -4,7 +4,9 @@ using System.IO;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
@@ -17,6 +19,8 @@ namespace NotchPixel.Wallpaper;
 /// Full-screen transparent overlay opened from the notch wallpaper icon.
 /// Shows a horizontal strip of static wallpaper images from the folders the user added,
 /// plus an "Add folder" card. Clicking an image applies it as the Windows desktop wallpaper.
+/// The strip opens and closes with the same liquid animation as the notch settings window,
+/// and all of its colors come from the live TopNotch theme.
 /// </summary>
 internal sealed class WallpaperGalleryWindow : Window
 {
@@ -30,31 +34,23 @@ internal sealed class WallpaperGalleryWindow : Window
 
 	private const double StripRadius = 20.0;
 
-	private static readonly SolidColorBrush StripBrush = ArgbBrush(217, 20, 18, 16);
+	private const double StripHeight = 282.0;
 
-	private static readonly SolidColorBrush StripBorderBrush = ArgbBrush(38, 255, 255, 255);
+	private const string DefaultPill = "Scroll to browse \u00b7 Click a wallpaper to apply";
 
-	private static readonly SolidColorBrush TextPrimaryBrush = MakeBrush(246, 244, 239);
+	private const string EmptyPill = "Add a folder of images to get started";
 
-	private static readonly SolidColorBrush TextSecondaryBrush = MakeBrush(190, 187, 180);
+	private const string AddFolderPill = "Add folder\u2026";
 
-	private static readonly SolidColorBrush MutedBrush = MakeBrush(125, 123, 118);
+	private const string ApplyingPill = "Applying wallpaper\u2026";
 
-	private static readonly SolidColorBrush PillBrush = ArgbBrush(204, 15, 14, 13);
+	private const string AppliedPill = "Wallpaper applied.";
 
-	private static readonly SolidColorBrush PillBorderBrush = ArgbBrush(36, 255, 255, 255);
-
-	private static readonly SolidColorBrush NeutralBrush = ArgbBrush(20, 239, 237, 232);
-
-	private static readonly SolidColorBrush AccentBrush = MakeBrush(91, 214, 138);
-
-	private static readonly SolidColorBrush CardSurfaceBrush = MakeBrush(26, 25, 28);
-
-	private static readonly SolidColorBrush CardOutlineBrush = ArgbBrush(26, 255, 255, 255);
-
-	private static readonly SolidColorBrush CheckBrush = MakeBrush(22, 20, 18);
+	private const string ApplyFailedPill = "Could not apply that wallpaper. Try another image.";
 
 	private static readonly FontFamily BodyFont = new("Segoe UI Variable Text, Segoe UI");
+
+	private static readonly Style SlimScrollBarStyle = BuildScrollBarStyle();
 
 	private readonly Grid _root;
 
@@ -70,17 +66,17 @@ internal sealed class WallpaperGalleryWindow : Window
 
 	private readonly Border _statusPill;
 
-	private readonly ScaleTransform _popupScale = new(1.0, 1.0);
-
-	private readonly TranslateTransform _popupTranslate = new(0.0, 0.0);
-
 	private readonly DispatcherTimer _flashTimer;
 
 	private readonly DispatcherTimer _closeTimer;
 
 	private readonly List<CardEntry> _cards = new();
 
+	private WallpaperTheme _theme = WallpaperTheme.Default;
+
 	private int _focusIndex = -1;
+
+	private bool _opening;
 
 	private bool _closed;
 
@@ -97,7 +93,7 @@ internal sealed class WallpaperGalleryWindow : Window
 		Title = "TopNotch Wallpaper";
 		WindowStyle = WindowStyle.None;
 		AllowsTransparency = true;
-		Background = new SolidColorBrush(Color.FromArgb(150, 0, 0, 0));
+		Background = Brushes.Transparent;
 		ResizeMode = ResizeMode.NoResize;
 		ShowInTaskbar = false;
 		Topmost = true;
@@ -107,10 +103,8 @@ internal sealed class WallpaperGalleryWindow : Window
 		Width = Math.Max(640.0, SystemParameters.PrimaryScreenWidth);
 		Height = Math.Max(480.0, SystemParameters.PrimaryScreenHeight);
 		FontFamily = BodyFont;
-		Foreground = TextPrimaryBrush;
 		TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
 		UseLayoutRounding = true;
-		Opacity = 0.0;
 
 		_root = new Grid
 		{
@@ -130,7 +124,7 @@ internal sealed class WallpaperGalleryWindow : Window
 		_scroller = new ScrollViewer
 		{
 			Content = _cardsPanel,
-			HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden,
+			HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
 			VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
 			HorizontalContentAlignment = HorizontalAlignment.Center,
 			VerticalContentAlignment = VerticalAlignment.Center,
@@ -138,17 +132,16 @@ internal sealed class WallpaperGalleryWindow : Window
 			Background = Brushes.Transparent,
 			PanningMode = PanningMode.HorizontalOnly
 		};
+		_scroller.Resources[typeof(ScrollBar)] = SlimScrollBarStyle;
 
 		_strip = new Border
 		{
-			Height = 282.0,
+			Height = StripHeight,
 			CornerRadius = new CornerRadius(StripRadius),
-			Background = StripBrush,
-			BorderBrush = StripBorderBrush,
 			BorderThickness = new Thickness(1.0),
 			VerticalAlignment = VerticalAlignment.Center,
 			HorizontalAlignment = HorizontalAlignment.Center,
-			Padding = new Thickness(14.0, 16.0, 14.0, 16.0),
+			Padding = new Thickness(14.0, 16.0, 14.0, 10.0),
 			MaxWidth = Math.Max(360.0, Width - 80.0),
 			Child = _scroller,
 			Effect = new DropShadowEffect
@@ -160,11 +153,8 @@ internal sealed class WallpaperGalleryWindow : Window
 				Opacity = 0.55
 			}
 		};
-		TransformGroup stripTransform = new();
-		stripTransform.Children.Add(_popupScale);
-		stripTransform.Children.Add(_popupTranslate);
-		_strip.RenderTransform = stripTransform;
-		_strip.RenderTransformOrigin = new Point(0.5, 0.5);
+		_strip.SetResourceReference(Border.BackgroundProperty, "WpStrip");
+		_strip.SetResourceReference(Border.BorderBrushProperty, "WpStripBorder");
 		_root.Children.Add(_strip);
 
 		_statusDot = new Border
@@ -172,18 +162,21 @@ internal sealed class WallpaperGalleryWindow : Window
 			Width = 6.0,
 			Height = 6.0,
 			CornerRadius = new CornerRadius(3.0),
-			Background = NeutralBrush,
+			Background = Brushes.Transparent,
 			VerticalAlignment = VerticalAlignment.Center,
 			Margin = new Thickness(0.0, 0.0, 8.0, 0.0)
 		};
+		_statusDot.SetResourceReference(Border.BackgroundProperty, "WpNeutralDot");
+
 		_statusText = new TextBlock
 		{
 			FontSize = 12.0,
-			Foreground = TextSecondaryBrush,
 			VerticalAlignment = VerticalAlignment.Center,
 			TextTrimming = TextTrimming.CharacterEllipsis,
 			MaxWidth = 560.0
 		};
+		_statusText.SetResourceReference(TextBlock.ForegroundProperty, "WpTextSecondary");
+
 		StackPanel pillStack = new()
 		{
 			Orientation = Orientation.Horizontal,
@@ -191,6 +184,7 @@ internal sealed class WallpaperGalleryWindow : Window
 		};
 		pillStack.Children.Add(_statusDot);
 		pillStack.Children.Add(_statusText);
+
 		_statusPill = new Border
 		{
 			HorizontalAlignment = HorizontalAlignment.Center,
@@ -198,12 +192,12 @@ internal sealed class WallpaperGalleryWindow : Window
 			Margin = new Thickness(0.0, 0.0, 0.0, 40.0),
 			Padding = new Thickness(14.0, 6.0, 15.0, 6.0),
 			CornerRadius = new CornerRadius(14.0),
-			Background = PillBrush,
-			BorderBrush = PillBorderBrush,
 			BorderThickness = new Thickness(1.0),
 			Child = pillStack,
 			IsHitTestVisible = false
 		};
+		_statusPill.SetResourceReference(Border.BackgroundProperty, "WpPill");
+		_statusPill.SetResourceReference(Border.BorderBrushProperty, "WpPillBorder");
 		_root.Children.Add(_statusPill);
 
 		_flashTimer = new DispatcherTimer(DispatcherPriority.Background)
@@ -221,16 +215,135 @@ internal sealed class WallpaperGalleryWindow : Window
 		PreviewKeyDown += OnWindowPreviewKeyDown;
 		PreviewMouseWheel += OnWindowPreviewMouseWheel;
 		Loaded += OnLoaded;
-		Closed += (_, _) =>
-		{
-			_closed = true;
-			_windowClosed = true;
-			_closeTimer.Stop();
-			_flashTimer.Stop();
-		};
+		Closed += OnWindowClosed;
 
+		SetResourceReference(Control.ForegroundProperty, "WpTextPrimary");
+		ApplyTheme();
+		WallpaperManager.ThemeChanged += OnThemeChanged;
 		LoadItems();
 		UpdateStatusPill();
+	}
+
+	private static SolidColorBrush Frozen(Color color)
+	{
+		SolidColorBrush brush = new(color);
+		brush.Freeze();
+		return brush;
+	}
+
+	private static Style BuildScrollBarStyle()
+	{
+		string xaml = """
+			<Style xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+			       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			       TargetType="{x:Type ScrollBar}">
+			  <Setter Property="Height" Value="12"/>
+			  <Setter Property="MinWidth" Value="0"/>
+			  <Setter Property="Background" Value="Transparent"/>
+			  <Setter Property="Template">
+			    <Setter.Value>
+			      <ControlTemplate TargetType="{x:Type ScrollBar}">
+			        <Grid Background="Transparent">
+			          <Border Height="4" CornerRadius="2" Margin="4,0" VerticalAlignment="Center" Background="{DynamicResource WpScrollTrack}"/>
+			          <Track x:Name="PART_Track" IsDirectionReversed="False" Margin="4,0">
+			            <Track.DecreaseRepeatButton>
+			              <RepeatButton Command="ScrollBar.PageLeftCommand" Focusable="False" IsTabStop="False">
+			                <RepeatButton.Template>
+			                  <ControlTemplate TargetType="{x:Type RepeatButton}">
+			                    <Border Background="Transparent"/>
+			                  </ControlTemplate>
+			                </RepeatButton.Template>
+			              </RepeatButton>
+			            </Track.DecreaseRepeatButton>
+			            <Track.IncreaseRepeatButton>
+			              <RepeatButton Command="ScrollBar.PageRightCommand" Focusable="False" IsTabStop="False">
+			                <RepeatButton.Template>
+			                  <ControlTemplate TargetType="{x:Type RepeatButton}">
+			                    <Border Background="Transparent"/>
+			                  </ControlTemplate>
+			                </RepeatButton.Template>
+			              </RepeatButton>
+			            </Track.IncreaseRepeatButton>
+			            <Track.Thumb>
+			              <Thumb MinWidth="28">
+			                <Thumb.Template>
+			                  <ControlTemplate TargetType="{x:Type Thumb}">
+			                    <Border x:Name="ThumbBar" Height="8" CornerRadius="4" VerticalAlignment="Center" Background="{DynamicResource WpScrollThumb}"/>
+			                    <ControlTemplate.Triggers>
+			                      <Trigger Property="IsMouseOver" Value="True">
+			                        <Setter TargetName="ThumbBar" Property="Border.Background" Value="{DynamicResource WpScrollThumbHover}"/>
+			                      </Trigger>
+			                      <Trigger Property="IsDragging" Value="True">
+			                        <Setter TargetName="ThumbBar" Property="Border.Background" Value="{DynamicResource WpScrollThumbHover}"/>
+			                      </Trigger>
+			                    </ControlTemplate.Triggers>
+			                  </ControlTemplate>
+			                </Thumb.Template>
+			              </Thumb>
+			            </Track.Thumb>
+			          </Track>
+			        </Grid>
+			      </ControlTemplate>
+			    </Setter.Value>
+			  </Setter>
+			</Style>
+			""";
+		return (Style)XamlReader.Parse(xaml);
+	}
+
+	private void ApplyTheme()
+	{
+		WallpaperTheme theme = WallpaperManager.GetTheme();
+		_theme = theme;
+		Color surface = theme.Surface;
+		Color primary = theme.TextPrimary;
+		Color secondary = theme.TextSecondary;
+		Color muted = theme.TextMuted;
+		Color accent = theme.Accent;
+		Resources["WpStrip"] = Frozen(WallpaperTheme.WithAlpha(surface, theme.PanelAlpha));
+		Resources["WpStripBorder"] = Frozen(Color.FromArgb(38, 255, 255, 255));
+		Resources["WpTextPrimary"] = Frozen(primary);
+		Resources["WpTextSecondary"] = Frozen(secondary);
+		Resources["WpTextMuted"] = Frozen(muted);
+		Resources["WpPill"] = Frozen(WallpaperTheme.WithAlpha(theme.Blend(surface, Colors.Black, 0.35), 225));
+		Resources["WpPillBorder"] = Frozen(Color.FromArgb(36, 255, 255, 255));
+		Resources["WpNeutralDot"] = Frozen(Color.FromArgb(20, primary.R, primary.G, primary.B));
+		Resources["WpAccent"] = Frozen(accent);
+		Resources["WpOnAccent"] = Frozen(theme.OnAccent);
+		Resources["WpCard"] = Frozen(theme.Blend(surface, primary, 0.10));
+		Resources["WpCardOutline"] = Frozen(Color.FromArgb(26, 255, 255, 255));
+		Resources["WpAddFill"] = Frozen(Color.FromArgb(12, 255, 255, 255));
+		Resources["WpAddStroke"] = Frozen(Color.FromArgb(96, 255, 255, 255));
+		Resources["WpScrollTrack"] = Frozen(Color.FromArgb(22, 255, 255, 255));
+		Resources["WpScrollThumb"] = Frozen(WallpaperTheme.WithAlpha(secondary, 150));
+		Resources["WpScrollThumbHover"] = Frozen(accent);
+	}
+
+	private void OnThemeChanged()
+	{
+		try
+		{
+			if (Dispatcher.CheckAccess())
+			{
+				if (!_windowClosed)
+				{
+					ApplyTheme();
+				}
+			}
+			else
+			{
+				Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(() =>
+				{
+					if (!_windowClosed)
+					{
+						ApplyTheme();
+					}
+				}));
+			}
+		}
+		catch
+		{
+		}
 	}
 
 	private void LoadItems()
@@ -248,7 +361,6 @@ internal sealed class WallpaperGalleryWindow : Window
 		}
 		AddAddFolderCard();
 		_scroller.ScrollToHorizontalOffset(0.0);
-		AnimateCardsIn();
 	}
 
 	private void AddCard(WallpaperLibraryItem item, bool isCurrent)
@@ -271,10 +383,9 @@ internal sealed class WallpaperGalleryWindow : Window
 		};
 		root.Children.Add(surface);
 
-		surface.Children.Add(new Border
-		{
-			Background = CardSurfaceBrush
-		});
+		Border cardBackground = new();
+		cardBackground.SetResourceReference(Border.BackgroundProperty, "WpCard");
+		surface.Children.Add(cardBackground);
 
 		Image image = new()
 		{
@@ -283,69 +394,37 @@ internal sealed class WallpaperGalleryWindow : Window
 		RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
 		surface.Children.Add(image);
 
-		Border shade = new()
-		{
-			Height = 74.0,
-			VerticalAlignment = VerticalAlignment.Bottom,
-			IsHitTestVisible = false,
-			Background = new LinearGradientBrush
-			{
-				StartPoint = new Point(0.5, 0.0),
-				EndPoint = new Point(0.5, 1.0),
-				GradientStops = new GradientStopCollection
-				{
-					new GradientStop(Color.FromArgb(0, 0, 0, 0), 0.0),
-					new GradientStop(Color.FromArgb(205, 0, 0, 0), 1.0)
-				}
-			}
-		};
-		surface.Children.Add(shade);
-
-		TextBlock name = new()
-		{
-			Text = item.Name,
-			FontSize = 12.5,
-			FontWeight = FontWeights.SemiBold,
-			Foreground = TextPrimaryBrush,
-			VerticalAlignment = VerticalAlignment.Bottom,
-			HorizontalAlignment = HorizontalAlignment.Left,
-			Margin = new Thickness(10.0, 0.0, 10.0, 9.0),
-			TextWrapping = TextWrapping.Wrap,
-			TextTrimming = TextTrimming.CharacterEllipsis,
-			MaxHeight = 34.0,
-			IsHitTestVisible = false
-		};
-		surface.Children.Add(name);
-
 		Border check = new()
 		{
 			Width = 20.0,
 			Height = 20.0,
 			CornerRadius = new CornerRadius(10.0),
-			Background = CheckBrush,
 			HorizontalAlignment = HorizontalAlignment.Left,
 			VerticalAlignment = VerticalAlignment.Top,
 			Margin = new Thickness(8.0, 8.0, 0.0, 0.0),
 			Visibility = isCurrent ? Visibility.Visible : Visibility.Collapsed,
-			IsHitTestVisible = false,
-			Child = new TextBlock
-			{
-				Text = "✓",
-				FontSize = 12.0,
-				Foreground = AccentBrush,
-				HorizontalAlignment = HorizontalAlignment.Center,
-				VerticalAlignment = VerticalAlignment.Center
-			}
+			IsHitTestVisible = false
 		};
+		check.SetResourceReference(Border.BackgroundProperty, "WpAccent");
+		TextBlock checkMark = new()
+		{
+			Text = "\u2713",
+			FontSize = 12.0,
+			HorizontalAlignment = HorizontalAlignment.Center,
+			VerticalAlignment = VerticalAlignment.Center
+		};
+		checkMark.SetResourceReference(TextBlock.ForegroundProperty, "WpOnAccent");
+		check.Child = checkMark;
 		surface.Children.Add(check);
 
-		root.Children.Add(new Border
+		Border outline = new()
 		{
 			CornerRadius = new CornerRadius(CardRadius),
-			BorderBrush = CardOutlineBrush,
 			BorderThickness = new Thickness(1.0),
 			IsHitTestVisible = false
-		});
+		};
+		outline.SetResourceReference(Border.BorderBrushProperty, "WpCardOutline");
+		root.Children.Add(outline);
 
 		CardEntry entry = new()
 		{
@@ -389,17 +468,18 @@ internal sealed class WallpaperGalleryWindow : Window
 		};
 		root.Children.Add(surface);
 
-		surface.Children.Add(new System.Windows.Shapes.Rectangle
+		System.Windows.Shapes.Rectangle dashed = new()
 		{
 			Margin = new Thickness(1.0),
 			RadiusX = CardRadius,
 			RadiusY = CardRadius,
-			Fill = new SolidColorBrush(Color.FromArgb(12, 255, 255, 255)),
-			Stroke = new SolidColorBrush(Color.FromArgb(96, 255, 255, 255)),
 			StrokeThickness = 1.4,
 			StrokeDashArray = new DoubleCollection { 4.0, 3.0 },
 			StrokeDashCap = PenLineCap.Round
-		});
+		};
+		dashed.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "WpAddFill");
+		dashed.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "WpAddStroke");
+		surface.Children.Add(dashed);
 
 		StackPanel stack = new()
 		{
@@ -413,41 +493,47 @@ internal sealed class WallpaperGalleryWindow : Window
 			Height = 26.0,
 			Margin = new Thickness(0.0, 0.0, 0.0, 12.0)
 		};
-		plus.Children.Add(new Border
+		Border plusH = new()
 		{
 			Width = 20.0,
 			Height = 2.0,
 			CornerRadius = new CornerRadius(1.0),
-			Background = TextPrimaryBrush,
 			HorizontalAlignment = HorizontalAlignment.Center,
 			VerticalAlignment = VerticalAlignment.Center
-		});
-		plus.Children.Add(new Border
+		};
+		plusH.SetResourceReference(Border.BackgroundProperty, "WpTextPrimary");
+		plus.Children.Add(plusH);
+		Border plusV = new()
 		{
 			Width = 2.0,
 			Height = 20.0,
 			CornerRadius = new CornerRadius(1.0),
-			Background = TextPrimaryBrush,
 			HorizontalAlignment = HorizontalAlignment.Center,
 			VerticalAlignment = VerticalAlignment.Center
-		});
+		};
+		plusV.SetResourceReference(Border.BackgroundProperty, "WpTextPrimary");
+		plus.Children.Add(plusV);
 		stack.Children.Add(plus);
-		stack.Children.Add(new TextBlock
+
+		TextBlock title = new()
 		{
-			Text = "Add folder",
+			Text = AddFolderPill,
 			FontSize = 12.0,
 			FontWeight = FontWeights.SemiBold,
-			Foreground = TextPrimaryBrush,
 			HorizontalAlignment = HorizontalAlignment.Center
-		});
-		stack.Children.Add(new TextBlock
+		};
+		title.SetResourceReference(TextBlock.ForegroundProperty, "WpTextPrimary");
+		stack.Children.Add(title);
+
+		TextBlock subtitle = new()
 		{
 			Text = "Show its images here",
 			FontSize = 10.5,
-			Foreground = MutedBrush,
 			HorizontalAlignment = HorizontalAlignment.Center,
 			Margin = new Thickness(0.0, 4.0, 0.0, 0.0)
-		});
+		};
+		subtitle.SetResourceReference(TextBlock.ForegroundProperty, "WpTextMuted");
+		stack.Children.Add(subtitle);
 		surface.Children.Add(stack);
 
 		CardEntry entry = new()
@@ -545,7 +631,7 @@ internal sealed class WallpaperGalleryWindow : Window
 		{
 			return false;
 		}
-		ShowFlash("Applying " + item.Name + "...", 30.0);
+		ShowFlash(ApplyingPill, 30.0);
 		bool ok = await WallpaperManager.ApplyStaticAsync(item.Path);
 		if (_closed)
 		{
@@ -554,11 +640,10 @@ internal sealed class WallpaperGalleryWindow : Window
 		if (ok)
 		{
 			UpdateCurrentBadges(item.Path);
-			ShowFlash("Wallpaper applied: " + item.Name, 3.0);
+			ShowFlash(AppliedPill, 3.0);
 			return true;
 		}
-		string? message = WallpaperManager.GetStatus().StatusMessage;
-		ShowFlash(string.IsNullOrWhiteSpace(message) ? "Could not apply wallpaper." : message, 5.0);
+		ShowFlash(ApplyFailedPill, 5.0);
 		return false;
 	}
 
@@ -600,7 +685,7 @@ internal sealed class WallpaperGalleryWindow : Window
 					LoadItems();
 					if (added > 0)
 					{
-						ShowFlash("Added " + added + (added == 1 ? " image" : " images") + " from " + Path.GetFileName(folder) + ".", 3.0);
+						ShowFlash("Added " + added + (added == 1 ? " new image." : " new images."), 3.0);
 					}
 					else
 					{
@@ -635,90 +720,190 @@ internal sealed class WallpaperGalleryWindow : Window
 	{
 		try
 		{
+			_scroller.ApplyTemplate();
+			if (_scroller.Template?.FindName("PART_HorizontalScrollBar", _scroller) is ScrollBar bar)
+			{
+				bar.Style = SlimScrollBarStyle;
+			}
+			ApplyTheme();
 			Activate();
 			_root.Focus();
 		}
 		catch
 		{
 		}
-		PlayOpenAnimation();
 	}
 
-	private void PlayOpenAnimation()
+	private void OnWindowClosed(object? sender, EventArgs e)
 	{
-		if (_closed || _windowClosed)
+		_closed = true;
+		_opening = false;
+		_closing = false;
+		_windowClosed = true;
+		_closeTimer.Stop();
+		_flashTimer.Stop();
+		WallpaperManager.ThemeChanged -= OnThemeChanged;
+	}
+
+	// ------------------------------------------------------------------
+	// Liquid open / close animation
+	// ------------------------------------------------------------------
+
+	internal void ShowAnimated()
+	{
+		if (_windowClosed)
 		{
 			return;
 		}
-		bool reduce = !SystemParameters.ClientAreaAnimation;
-		CubicEase easeOut = new()
+		if (IsVisible && !_closing)
 		{
-			EasingMode = EasingMode.EaseOut
-		};
-		BeginAnimation(OpacityProperty, new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(reduce ? 120.0 : 200.0))
-		{
-			EasingFunction = easeOut
-		});
-		if (!reduce)
-		{
-			BackEase pop = new()
-			{
-				Amplitude = 0.2,
-				EasingMode = EasingMode.EaseOut
-			};
-			DoubleAnimation scaleX = new(0.92, 1.0, TimeSpan.FromMilliseconds(320.0))
-			{
-				EasingFunction = pop
-			};
-			DoubleAnimation scaleY = new(0.92, 1.0, TimeSpan.FromMilliseconds(320.0))
-			{
-				EasingFunction = pop
-			};
-			DoubleAnimation slide = new(-18.0, 0.0, TimeSpan.FromMilliseconds(280.0))
-			{
-				EasingFunction = easeOut
-			};
-			_popupScale.BeginAnimation(ScaleTransform.ScaleXProperty, scaleX);
-			_popupScale.BeginAnimation(ScaleTransform.ScaleYProperty, scaleY);
-			_popupTranslate.BeginAnimation(TranslateTransform.YProperty, slide);
+			ActivateWindow();
+			return;
 		}
-		_statusPill.Opacity = 0.0;
-		_statusPill.BeginAnimation(OpacityProperty, new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(200.0))
-		{
-			BeginTime = TimeSpan.FromMilliseconds(reduce ? 0.0 : 110.0),
-			EasingFunction = easeOut
-		});
-		AnimateCardsIn();
-	}
-
-	private void AnimateCardsIn()
-	{
-		if (_closed || _windowClosed || !IsLoaded)
+		if (_opening)
 		{
 			return;
 		}
-		bool reduce = !SystemParameters.ClientAreaAnimation;
-		CubicEase easeOut = new()
+		ApplyTheme();
+		_closed = false;
+		_closing = false;
+		_opening = true;
+		WallpaperScreenRect rect = GetStripScreenRect();
+		float radius = GetStripRadius();
+		bool started = WallpaperManager.TryOpenAnimated(rect, radius, OnOpenAnimationCompleted);
+		if (!started)
 		{
-			EasingMode = EasingMode.EaseOut
-		};
-		for (int i = 0; i < _cards.Count; i++)
+			OnOpenAnimationCompleted();
+		}
+	}
+
+	private void OnOpenAnimationCompleted()
+	{
+		try
 		{
-			FrameworkElement root = _cards[i].Root;
-			root.BeginAnimation(OpacityProperty, null);
-			if (reduce)
+			if (Dispatcher.CheckAccess())
 			{
-				root.Opacity = 1.0;
-				continue;
+				CompleteOpen();
 			}
-			root.Opacity = 0.0;
-			root.BeginAnimation(OpacityProperty, new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(180.0))
+			else
 			{
-				BeginTime = TimeSpan.FromMilliseconds(45.0 + Math.Min(i, 10) * 18.0),
-				EasingFunction = easeOut
-			});
+				Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(CompleteOpen));
+			}
+		}
+		catch (Exception ex)
+		{
+			WallpaperDiagnostics.Log("Gallery open callback failed: " + ex.Message);
 		}
 	}
+
+	private void CompleteOpen()
+	{
+		if (_windowClosed || _closed || !_opening)
+		{
+			return;
+		}
+		_opening = false;
+		try
+		{
+			ApplyTheme();
+			Show();
+			if (WindowState == WindowState.Minimized)
+			{
+				WindowState = WindowState.Normal;
+			}
+			Topmost = true;
+			Activate();
+			Topmost = false;
+			Focus();
+			_root.Focus();
+		}
+		catch (Exception ex)
+		{
+			WallpaperDiagnostics.Log("Could not show wallpaper gallery: " + ex.Message);
+		}
+	}
+
+	private void ActivateWindow()
+	{
+		try
+		{
+			if (WindowState == WindowState.Minimized)
+			{
+				WindowState = WindowState.Normal;
+			}
+			Topmost = true;
+			Activate();
+			Topmost = false;
+			Focus();
+			_root.Focus();
+		}
+		catch
+		{
+		}
+	}
+
+	private double GetDpiScale(out DesktopMetricsSnapshot metrics)
+	{
+		metrics = DesktopMetrics.Get();
+		double dipWidth = SystemParameters.PrimaryScreenWidth;
+		if (dipWidth > 1.0 && metrics.Primary.Width > 0)
+		{
+			double scale = metrics.Primary.Width / dipWidth;
+			if (scale > 0.25 && scale < 8.0)
+			{
+				return scale;
+			}
+		}
+		return 1.0;
+	}
+
+	private float GetStripRadius()
+	{
+		double scale = GetDpiScale(out _);
+		return (float)(StripRadius * scale);
+	}
+
+	private WallpaperScreenRect GetStripScreenRect()
+	{
+		double winWidth = Width;
+		double winHeight = Height;
+		if (double.IsNaN(winWidth) || winWidth <= 0.0)
+		{
+			winWidth = Math.Max(640.0, SystemParameters.PrimaryScreenWidth);
+		}
+		if (double.IsNaN(winHeight) || winHeight <= 0.0)
+		{
+			winHeight = Math.Max(480.0, SystemParameters.PrimaryScreenHeight);
+		}
+		double maxStripWidth = Math.Max(0.0, winWidth - 80.0);
+		double stripWidth = 0.0;
+		try
+		{
+			_strip.Measure(new Size(maxStripWidth, winHeight));
+			stripWidth = _strip.DesiredSize.Width;
+		}
+		catch
+		{
+		}
+		if (double.IsNaN(stripWidth) || stripWidth < 4.0)
+		{
+			stripWidth = Math.Min(760.0, Math.Max(360.0, maxStripWidth));
+		}
+		stripWidth = Math.Min(stripWidth, Math.Max(4.0, maxStripWidth));
+		double stripHeight = Math.Min(StripHeight, winHeight);
+		double x = Math.Max(0.0, (winWidth - stripWidth) / 2.0);
+		double y = Math.Max(0.0, (winHeight - stripHeight) / 2.0);
+		double scale = GetDpiScale(out DesktopMetricsSnapshot metrics);
+		int left = metrics.Primary.Left + (int)Math.Round(x * scale);
+		int top = metrics.Primary.Top + (int)Math.Round(y * scale);
+		int right = left + (int)Math.Round(stripWidth * scale);
+		int bottom = top + (int)Math.Round(stripHeight * scale);
+		return new WallpaperScreenRect(left, top, right, bottom);
+	}
+
+	// ------------------------------------------------------------------
+	// Input
+	// ------------------------------------------------------------------
 
 	private void OnBackdropMouseDown(object sender, MouseButtonEventArgs e)
 	{
@@ -736,29 +921,47 @@ internal sealed class WallpaperGalleryWindow : Window
 
 	private void OnWindowPreviewKeyDown(object sender, KeyEventArgs e)
 	{
+		if (HandleKeyInput(e.Key))
+		{
+			e.Handled = true;
+		}
+	}
+
+	private bool HandleKeyInput(Key key)
+	{
 		if (_closed)
 		{
-			return;
+			return false;
 		}
-		switch (e.Key)
+		switch (key)
 		{
 			case Key.Escape:
-				e.Handled = true;
 				CloseGallery();
-				break;
+				return true;
 			case Key.Left:
-				e.Handled = true;
 				MoveFocus(-1);
-				break;
+				return true;
 			case Key.Right:
-				e.Handled = true;
 				MoveFocus(1);
-				break;
+				return true;
 			case Key.Enter:
 			case Key.Space:
-				e.Handled = true;
 				ActivateFocused();
-				break;
+				return true;
+			case Key.Home:
+				ScrollByOffset(0.0);
+				return true;
+			case Key.End:
+				ScrollByOffset(MaxOffset());
+				return true;
+			case Key.PageUp:
+				ScrollByOffset(_scroller.HorizontalOffset - Math.Max(80.0, _scroller.ViewportWidth * 0.8));
+				return true;
+			case Key.PageDown:
+				ScrollByOffset(_scroller.HorizontalOffset + Math.Max(80.0, _scroller.ViewportWidth * 0.8));
+				return true;
+			default:
+				return false;
 		}
 	}
 
@@ -768,8 +971,18 @@ internal sealed class WallpaperGalleryWindow : Window
 		{
 			return;
 		}
-		_scroller.ScrollToHorizontalOffset(_scroller.HorizontalOffset - e.Delta * 0.5);
+		ScrollByOffset(_scroller.HorizontalOffset - e.Delta * 0.5);
 		e.Handled = true;
+	}
+
+	private double MaxOffset()
+	{
+		return Math.Max(0.0, _scroller.ScrollableWidth);
+	}
+
+	private void ScrollByOffset(double offset)
+	{
+		_scroller.ScrollToHorizontalOffset(Math.Clamp(offset, 0.0, MaxOffset()));
 	}
 
 	private void MoveFocus(int delta)
@@ -815,13 +1028,16 @@ internal sealed class WallpaperGalleryWindow : Window
 		{
 			Point point = _cards[index].Root.TranslatePoint(new Point(0.0, 0.0), _cardsPanel);
 			double target = point.X + (CardWidth / 2.0) - (_scroller.ViewportWidth / 2.0);
-			double max = Math.Max(0.0, _scroller.ScrollableWidth);
-			_scroller.ScrollToHorizontalOffset(Math.Clamp(target, 0.0, max));
+			ScrollByOffset(target);
 		}
 		catch
 		{
 		}
 	}
+
+	// ------------------------------------------------------------------
+	// Status pill
+	// ------------------------------------------------------------------
 
 	private void OnFlashTick(object? sender, EventArgs e)
 	{
@@ -849,6 +1065,32 @@ internal sealed class WallpaperGalleryWindow : Window
 		}
 	}
 
+	private int ImageCount()
+	{
+		int count = 0;
+		for (int i = 0; i < _cards.Count; i++)
+		{
+			if (_cards[i].Item != null)
+			{
+				count++;
+			}
+		}
+		return count;
+	}
+
+	private int ImageOrdinal(int cardIndex)
+	{
+		int ordinal = 0;
+		for (int i = 0; i <= cardIndex && i < _cards.Count; i++)
+		{
+			if (_cards[i].Item != null)
+			{
+				ordinal++;
+			}
+		}
+		return ordinal;
+	}
+
 	private void UpdateStatusPill()
 	{
 		if (_closed)
@@ -856,26 +1098,40 @@ internal sealed class WallpaperGalleryWindow : Window
 			return;
 		}
 		string text;
+		bool focusedCard = _focusIndex >= 0 && _focusIndex < _cards.Count;
 		if (!string.IsNullOrEmpty(_flashMessage) && DateTime.UtcNow < _flashUntilUtc)
 		{
 			text = _flashMessage;
 		}
-		else if (_focusIndex >= 0 && _focusIndex < _cards.Count)
+		else if (focusedCard)
 		{
 			CardEntry focused = _cards[_focusIndex];
-			text = focused.Item != null ? focused.Item.Name : "Add folder…";
+			if (focused.Item != null)
+			{
+				int total = ImageCount();
+				int ordinal = ImageOrdinal(_focusIndex);
+				text = $"Wallpaper {ordinal} of {total} \u00b7 Click to apply";
+			}
+			else
+			{
+				text = AddFolderPill;
+			}
 		}
-		else if (_cards.Count <= 1)
+		else if (ImageCount() == 0)
 		{
-			text = "Add a folder of images to get started";
+			text = EmptyPill;
 		}
 		else
 		{
-			text = "Click a wallpaper to apply it to your desktop";
+			text = DefaultPill;
 		}
 		_statusText.Text = text;
-		_statusDot.Background = _focusIndex >= 0 && _focusIndex < _cards.Count ? AccentBrush : NeutralBrush;
+		_statusDot.SetResourceReference(Border.BackgroundProperty, focusedCard ? "WpAccent" : "WpNeutralDot");
 	}
+
+	// ------------------------------------------------------------------
+	// Close
+	// ------------------------------------------------------------------
 
 	private void CloseGallery()
 	{
@@ -885,31 +1141,22 @@ internal sealed class WallpaperGalleryWindow : Window
 		}
 		_closing = true;
 		_closed = true;
+		_opening = false;
 		_flashTimer.Stop();
+		WallpaperScreenRect rect = GetStripScreenRect();
+		float radius = GetStripRadius();
 		try
 		{
-			CubicEase easeIn = new()
+			if (IsVisible)
 			{
-				EasingMode = EasingMode.EaseIn
-			};
-			BeginAnimation(OpacityProperty, new DoubleAnimation(0.0, TimeSpan.FromMilliseconds(130.0))
-			{
-				EasingFunction = easeIn
-			});
-			_popupScale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.955, TimeSpan.FromMilliseconds(130.0))
-			{
-				EasingFunction = easeIn
-			});
-			_popupScale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.955, TimeSpan.FromMilliseconds(130.0))
-			{
-				EasingFunction = easeIn
-			});
-			_popupTranslate.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-12.0, TimeSpan.FromMilliseconds(130.0))
-			{
-				EasingFunction = easeIn
-			});
+				Hide();
+			}
 		}
 		catch
+		{
+		}
+		bool animated = WallpaperManager.TryCloseAnimated(rect, radius);
+		if (!animated)
 		{
 			FinishClose();
 			return;
@@ -923,12 +1170,24 @@ internal sealed class WallpaperGalleryWindow : Window
 		FinishClose();
 	}
 
+	internal void ForceClose()
+	{
+		_closeTimer.Stop();
+		_flashTimer.Stop();
+		_opening = false;
+		_closing = false;
+		_closed = true;
+		FinishClose();
+	}
+
 	private void FinishClose()
 	{
+		_closing = false;
 		if (_windowClosed)
 		{
 			return;
 		}
+		_windowClosed = true;
 		try
 		{
 			Close();
@@ -937,6 +1196,10 @@ internal sealed class WallpaperGalleryWindow : Window
 		{
 		}
 	}
+
+	// ------------------------------------------------------------------
+	// Test hooks
+	// ------------------------------------------------------------------
 
 	internal int CardCount => _cards.Count;
 
@@ -954,15 +1217,41 @@ internal sealed class WallpaperGalleryWindow : Window
 
 	internal double CardScale(int index) => index >= 0 && index < _cards.Count ? _cards[index].Scale.ScaleX : 1.0;
 
-	internal double PopupOpacity => Opacity;
-
-	internal double StripScale => _popupScale.ScaleX;
+	internal bool IsOpening => _opening;
 
 	internal bool IsClosing => _closing;
 
 	internal bool IsWindowClosed => _windowClosed;
 
-	internal double CardOpacity(int index) => index >= 0 && index < _cards.Count ? _cards[index].Root.Opacity : 0.0;
+	internal bool IsShown => IsVisible;
+
+	internal WallpaperTheme CurrentTheme => _theme;
+
+	internal Color StripColor => ((SolidColorBrush)Resources["WpStrip"]).Color;
+
+	internal Color AccentColor => ((SolidColorBrush)Resources["WpAccent"]).Color;
+
+	internal Color CardColor => ((SolidColorBrush)Resources["WpCard"]).Color;
+
+	internal Color StatusTextColor => ((SolidColorBrush)Resources["WpTextSecondary"]).Color;
+
+	internal Color PillColor => ((SolidColorBrush)Resources["WpPill"]).Color;
+
+	internal Color StripBorderColor => ((SolidColorBrush)Resources["WpStripBorder"]).Color;
+
+	internal double HorizontalOffset => _scroller.HorizontalOffset;
+
+	internal double ScrollableWidth => _scroller.ScrollableWidth;
+
+	internal double ViewportWidth => _scroller.ViewportWidth;
+
+	internal Visibility HorizontalScrollBarVisibility => _scroller.ComputedHorizontalScrollBarVisibility;
+
+	internal bool HasScrollBar => _scroller.Template?.FindName("PART_HorizontalScrollBar", _scroller) is ScrollBar;
+
+	internal WallpaperScreenRect ComputeStripScreenRect() => GetStripScreenRect();
+
+	internal float ComputeStripRadius() => GetStripRadius();
 
 	internal void ReloadItems()
 	{
@@ -1009,6 +1298,20 @@ internal sealed class WallpaperGalleryWindow : Window
 		UpdateStatusPill();
 	}
 
+	internal bool SimulateKey(Key key)
+	{
+		return HandleKeyInput(key);
+	}
+
+	internal void SimulateWheel(int delta)
+	{
+		if (_closed)
+		{
+			return;
+		}
+		ScrollByOffset(_scroller.HorizontalOffset - delta * 0.5);
+	}
+
 	internal Task<bool> ApplyCardAtAsync(int index)
 	{
 		if (_closed || index < 0 || index >= _cards.Count)
@@ -1029,20 +1332,6 @@ internal sealed class WallpaperGalleryWindow : Window
 		{
 			return path ?? "";
 		}
-	}
-
-	private static SolidColorBrush MakeBrush(byte r, byte g, byte b)
-	{
-		SolidColorBrush brush = new(Color.FromRgb(r, g, b));
-		brush.Freeze();
-		return brush;
-	}
-
-	private static SolidColorBrush ArgbBrush(byte a, byte r, byte g, byte b)
-	{
-		SolidColorBrush brush = new(Color.FromArgb(a, r, g, b));
-		brush.Freeze();
-		return brush;
 	}
 
 	private sealed class CardEntry

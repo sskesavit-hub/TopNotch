@@ -7522,9 +7522,51 @@ internal sealed class Ww : IDisposable
 		SL = new BL(o__dup102487);
 	}
 
+	private static System.Windows.Media.Color ToWallpaperColor(SKColor color)
+	{
+		return System.Windows.Media.Color.FromArgb(color.Alpha, color.Red, color.Green, color.Blue);
+	}
+
+	private static Zc ToWallpaperRect(WallpaperScreenRect rect)
+	{
+		return new Zc
+		{
+			vrd = rect.Left,
+			vrO = rect.Top,
+			vrH = rect.Right,
+			vrU = rect.Bottom
+		};
+	}
+
+	private void RegisterWallpaperHost()
+	{
+		WallpaperManager.RegisterHost(() =>
+		{
+			XH xh = XH.o(cA.p(), cA.g());
+			Wa wa = xh.k();
+			return new WallpaperTheme
+			{
+				Surface = ToWallpaperColor(xh.R()),
+				IsGlass = xh.Q(),
+				Accent = ToWallpaperColor(xh.E()),
+				OnAccent = ToWallpaperColor(XH.o(wa.v())),
+				AccentMuted = ToWallpaperColor(XH.o(wa.R())),
+				OnAccentMuted = ToWallpaperColor(XH.o(wa.Q())),
+				HigherContrast = We.o(cA.Y(), Zn.v())
+			};
+		}, (rect, radius, completed) => XV.o__dup102407(ToWallpaperRect(rect), radius, completed), (rect, radius) => XV.o__dup102409(ToWallpaperRect(rect), radius));
+	}
+
 	public int d__dup102737()
 	{
 		O__dup102739();
+		try
+		{
+			RegisterWallpaperHost();
+		}
+		catch
+		{
+		}
 		try
 		{
 			WallpaperManager.Initialize();
@@ -9454,6 +9496,7 @@ internal sealed class Ww : IDisposable
 			KR.o__dup100388(true);
 		}
 		XV.vIr = xH.R().WithAlpha((byte)(xH.Q() ? 217 : byte.MaxValue));
+		WallpaperManager.NotifyThemeChanged();
 		Xu.o(P_0.a());
 		if ((object)previous != null && P_0.a() != previous.a())
 		{

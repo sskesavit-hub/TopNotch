@@ -175,12 +175,13 @@ All hotkeys are rebindable.
 
 ### 3.17 Wallpapers
 
-- **Notch wallpaper icon:** next to the settings gear, opens the wallpaper gallery (a horizontal strip of image cards plus an **Add folder** card). `Esc`, clicking outside the strip, or the keys `←`/`→` + `Enter` drive it.
+- **Notch wallpaper icon:** next to the settings gear, opens the wallpaper gallery (a horizontal strip of image cards plus an **Add folder** card). `Esc`, clicking outside the strip, or the keys `←`/`→` + `Enter` drive it. `Home`/`End`, `PageUp`/`PageDown`, the mouse wheel, and a slim horizontal scrollbar scroll the strip. Cards, focus labels, and status messages never show file or folder names.
 - **Folder-based library:** adding a folder scans its top-level images (`.jpg`, `.jpeg`, `.jfif`, `.png`, `.bmp`, `.webp`) into `%LocalAppData%\TopNotch\Wallpaper\library\library.json`; the gallery shows only those images, with no built-in wallpapers.
 - **Static wallpaper:** click an image; TopNotch crops it to the primary display aspect ratio, shrinks it to fit the desktop without upscaling, encodes a JPEG, and applies it directly as the Windows desktop wallpaper.
-- **Settings:** a dark **Wallpaper** section with the **Static** mode pill, **Add folder…**, **Open gallery**, a live library count, and a JPEG quality slider (60–95%).
+- **Theme-following UI:** the gallery and the Settings wallpaper card read the live surface/accent snapshot from the app host, so they match the selected TopNotch theme and update when it changes. The gallery strip uses the same liquid fill color and 217/255 alpha as the overlay (`XV.vIr`).
+- **Settings:** a dark **Wallpaper** section with the **Static** mode pill, **Add folder…**, **Open gallery**, a live library count, and a JPEG quality slider (60–95%). Its colors follow the live theme; failure statuses that contain paths or file names are replaced with a generic message while successful apply copy keeps the resulting dimensions.
 - **Low-latency UI:** the gallery runs on its own STA dispatcher thread, thumbnails decode asynchronously at 2× card size, and deterministic apply runs on a background task before posting the result back to the UI.
-- **Popup animation:** the gallery fades in while the strip scales from 0.92 to 1 with a light back-ease and slides down 18 px, followed by staggered card fades. Closing fades and scales the strip out before the window closes. When Windows animation effects are disabled, the popup uses a short fade only.
+- **Liquid open/close:** the gallery requests the same liquid open/close animation as the notch settings window (`XV.o__dup102407` / `XV.o__dup102409`) targeting the strip's physical-pixel screen rectangle and scaled 20 px corner radius. The transparent gallery window is shown only from the open callback and hidden immediately when closing starts, so there is no WPF fade, scale, or slide popup.
 - **Diagnostics:** wallpaper routing and failures append to `%LocalAppData%\TopNotch\Wallpaper\wallpaper.log`.
 
 ---
