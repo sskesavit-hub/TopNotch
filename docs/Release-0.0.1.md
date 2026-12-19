@@ -6,13 +6,14 @@ Built from the `master` branch of the `TopNotch` source tree (`src\TopNotch.slnx
 
 | Asset | Size (bytes) | SHA-256 |
 | --- | --- | --- |
-| `TopNotch-Setup-0.0.1.exe` | 91,326,810 | `848191a9b795b5332cc51071beb51472b4d249e8351fdb3515df8a0c2c2ab1e4` |
-| `TopNotch-Portable-win-x64.zip` | 91,140,113 | `a864c6b6bccc7ba361064f753cf4354a6116d0b5ae61744a6f0ab3db92b8c632` |
+| `TopNotch-Setup-0.0.1.exe` | 91,327,666 | `d1522750764615ce761689eadbb4b6730d4c6f9693a06a71f3978feb36300811` |
+| `TopNotch-Portable-win-x64.zip` | 91,140,545 | `b40852e9a50aacab36ec3954b301f779e8e96447428707b7ae89876aff6a53ed` |
 
 ## Wallpaper features
 
 - **Notch wallpaper icon:** opens the TopNotch wallpaper gallery from the notch, next to the settings gear.
 - **Folder-based gallery:** add a folder of images and the gallery shows only those images (`.jpg`, `.jpeg`, `.jfif`, `.png`, `.bmp`, `.webp`). Built-in wallpapers and live wallpapers are gone.
+- **Animated popup:** the gallery fades in while its strip scales up (0.92 → 1 with a light back-ease) and slides into place, with the status pill and cards fading in on a short stagger. Closing fades and scales the strip out. If Windows animation effects are disabled, only a short fade is used.
 - **One-click static apply:** clicking an image optimizes it for the primary desktop as a high-quality JPEG and applies it as the Windows desktop wallpaper.
 - **Settings:** a dark **Wallpaper** section with the **Static** mode pill, **Add folder…**, **Open gallery**, and a JPEG quality slider (60–95%).
 

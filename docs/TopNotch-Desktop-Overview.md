@@ -180,6 +180,7 @@ All hotkeys are rebindable.
 - **Static wallpaper:** click an image; TopNotch crops it to the primary display aspect ratio, shrinks it to fit the desktop without upscaling, encodes a JPEG, and applies it directly as the Windows desktop wallpaper.
 - **Settings:** a dark **Wallpaper** section with the **Static** mode pill, **Add folder…**, **Open gallery**, a live library count, and a JPEG quality slider (60–95%).
 - **Low-latency UI:** the gallery runs on its own STA dispatcher thread, thumbnails decode asynchronously at 2× card size, and deterministic apply runs on a background task before posting the result back to the UI.
+- **Popup animation:** the gallery fades in while the strip scales from 0.92 to 1 with a light back-ease and slides down 18 px, followed by staggered card fades. Closing fades and scales the strip out before the window closes. When Windows animation effects are disabled, the popup uses a short fade only.
 - **Diagnostics:** wallpaper routing and failures append to `%LocalAppData%\TopNotch\Wallpaper\wallpaper.log`.
 
 ---
