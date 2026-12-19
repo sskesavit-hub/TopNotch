@@ -68,13 +68,25 @@ internal sealed class WallpaperGalleryWindow : Window
 
 	private readonly TextBlock _statusText;
 
+	private readonly Border _statusPill;
+
+	private readonly ScaleTransform _popupScale = new(1.0, 1.0);
+
+	private readonly TranslateTransform _popupTranslate = new(0.0, 0.0);
+
 	private readonly DispatcherTimer _flashTimer;
+
+	private readonly DispatcherTimer _closeTimer;
 
 	private readonly List<CardEntry> _cards = new();
 
 	private int _focusIndex = -1;
 
 	private bool _closed;
+
+	private bool _closing;
+
+	private bool _windowClosed;
 
 	private string _flashMessage = "";
 
@@ -98,6 +110,7 @@ internal sealed class WallpaperGalleryWindow : Window
 		Foreground = TextPrimaryBrush;
 		TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
 		UseLayoutRounding = true;
+		Opacity = 0.0;
 
 		_root = new Grid
 		{
@@ -147,6 +160,11 @@ internal sealed class WallpaperGalleryWindow : Window
 				Opacity = 0.55
 			}
 		};
+		TransformGroup stripTransform = new();
+		stripTransform.Children.Add(_popupScale);
+		stripTransform.Children.Add(_popupTranslate);
+		_strip.RenderTransform = stripTransform;
+		_strip.RenderTransformOrigin = new Point(0.5, 0.5);
 		_root.Children.Add(_strip);
 
 		_statusDot = new Border
@@ -173,7 +191,7 @@ internal sealed class WallpaperGalleryWindow : Window
 		};
 		pillStack.Children.Add(_statusDot);
 		pillStack.Children.Add(_statusText);
-		Border statusPill = new()
+		_statusPill = new Border
 		{
 			HorizontalAlignment = HorizontalAlignment.Center,
 			VerticalAlignment = VerticalAlignment.Bottom,
@@ -186,7 +204,7 @@ internal sealed class WallpaperGalleryWindow : Window
 			Child = pillStack,
 			IsHitTestVisible = false
 		};
-		_root.Children.Add(statusPill);
+		_root.Children.Add(_statusPill);
 
 		_flashTimer = new DispatcherTimer(DispatcherPriority.Background)
 		{
@@ -194,12 +212,20 @@ internal sealed class WallpaperGalleryWindow : Window
 		};
 		_flashTimer.Tick += OnFlashTick;
 
+		_closeTimer = new DispatcherTimer(DispatcherPriority.Send)
+		{
+			Interval = TimeSpan.FromMilliseconds(140.0)
+		};
+		_closeTimer.Tick += OnCloseTimerTick;
+
 		PreviewKeyDown += OnWindowPreviewKeyDown;
 		PreviewMouseWheel += OnWindowPreviewMouseWheel;
 		Loaded += OnLoaded;
 		Closed += (_, _) =>
 		{
 			_closed = true;
+			_windowClosed = true;
+			_closeTimer.Stop();
 			_flashTimer.Stop();
 		};
 
@@ -222,6 +248,7 @@ internal sealed class WallpaperGalleryWindow : Window
 		}
 		AddAddFolderCard();
 		_scroller.ScrollToHorizontalOffset(0.0);
+		AnimateCardsIn();
 	}
 
 	private void AddCard(WallpaperLibraryItem item, bool isCurrent)
@@ -614,6 +641,83 @@ internal sealed class WallpaperGalleryWindow : Window
 		catch
 		{
 		}
+		PlayOpenAnimation();
+	}
+
+	private void PlayOpenAnimation()
+	{
+		if (_closed || _windowClosed)
+		{
+			return;
+		}
+		bool reduce = !SystemParameters.ClientAreaAnimation;
+		CubicEase easeOut = new()
+		{
+			EasingMode = EasingMode.EaseOut
+		};
+		BeginAnimation(OpacityProperty, new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(reduce ? 120.0 : 200.0))
+		{
+			EasingFunction = easeOut
+		});
+		if (!reduce)
+		{
+			BackEase pop = new()
+			{
+				Amplitude = 0.2,
+				EasingMode = EasingMode.EaseOut
+			};
+			DoubleAnimation scaleX = new(0.92, 1.0, TimeSpan.FromMilliseconds(320.0))
+			{
+				EasingFunction = pop
+			};
+			DoubleAnimation scaleY = new(0.92, 1.0, TimeSpan.FromMilliseconds(320.0))
+			{
+				EasingFunction = pop
+			};
+			DoubleAnimation slide = new(-18.0, 0.0, TimeSpan.FromMilliseconds(280.0))
+			{
+				EasingFunction = easeOut
+			};
+			_popupScale.BeginAnimation(ScaleTransform.ScaleXProperty, scaleX);
+			_popupScale.BeginAnimation(ScaleTransform.ScaleYProperty, scaleY);
+			_popupTranslate.BeginAnimation(TranslateTransform.YProperty, slide);
+		}
+		_statusPill.Opacity = 0.0;
+		_statusPill.BeginAnimation(OpacityProperty, new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(200.0))
+		{
+			BeginTime = TimeSpan.FromMilliseconds(reduce ? 0.0 : 110.0),
+			EasingFunction = easeOut
+		});
+		AnimateCardsIn();
+	}
+
+	private void AnimateCardsIn()
+	{
+		if (_closed || _windowClosed || !IsLoaded)
+		{
+			return;
+		}
+		bool reduce = !SystemParameters.ClientAreaAnimation;
+		CubicEase easeOut = new()
+		{
+			EasingMode = EasingMode.EaseOut
+		};
+		for (int i = 0; i < _cards.Count; i++)
+		{
+			FrameworkElement root = _cards[i].Root;
+			root.BeginAnimation(OpacityProperty, null);
+			if (reduce)
+			{
+				root.Opacity = 1.0;
+				continue;
+			}
+			root.Opacity = 0.0;
+			root.BeginAnimation(OpacityProperty, new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(180.0))
+			{
+				BeginTime = TimeSpan.FromMilliseconds(45.0 + Math.Min(i, 10) * 18.0),
+				EasingFunction = easeOut
+			});
+		}
 	}
 
 	private void OnBackdropMouseDown(object sender, MouseButtonEventArgs e)
@@ -775,12 +879,56 @@ internal sealed class WallpaperGalleryWindow : Window
 
 	private void CloseGallery()
 	{
-		if (_closed)
+		if (_closed || _closing)
 		{
 			return;
 		}
+		_closing = true;
 		_closed = true;
 		_flashTimer.Stop();
+		try
+		{
+			CubicEase easeIn = new()
+			{
+				EasingMode = EasingMode.EaseIn
+			};
+			BeginAnimation(OpacityProperty, new DoubleAnimation(0.0, TimeSpan.FromMilliseconds(130.0))
+			{
+				EasingFunction = easeIn
+			});
+			_popupScale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.955, TimeSpan.FromMilliseconds(130.0))
+			{
+				EasingFunction = easeIn
+			});
+			_popupScale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.955, TimeSpan.FromMilliseconds(130.0))
+			{
+				EasingFunction = easeIn
+			});
+			_popupTranslate.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-12.0, TimeSpan.FromMilliseconds(130.0))
+			{
+				EasingFunction = easeIn
+			});
+		}
+		catch
+		{
+			FinishClose();
+			return;
+		}
+		_closeTimer.Start();
+	}
+
+	private void OnCloseTimerTick(object? sender, EventArgs e)
+	{
+		_closeTimer.Stop();
+		FinishClose();
+	}
+
+	private void FinishClose()
+	{
+		if (_windowClosed)
+		{
+			return;
+		}
 		try
 		{
 			Close();
@@ -805,6 +953,16 @@ internal sealed class WallpaperGalleryWindow : Window
 	internal bool IsCheckVisible(int index) => index >= 0 && index < _cards.Count && _cards[index].CheckBadge?.Visibility == Visibility.Visible;
 
 	internal double CardScale(int index) => index >= 0 && index < _cards.Count ? _cards[index].Scale.ScaleX : 1.0;
+
+	internal double PopupOpacity => Opacity;
+
+	internal double StripScale => _popupScale.ScaleX;
+
+	internal bool IsClosing => _closing;
+
+	internal bool IsWindowClosed => _windowClosed;
+
+	internal double CardOpacity(int index) => index >= 0 && index < _cards.Count ? _cards[index].Root.Opacity : 0.0;
 
 	internal void ReloadItems()
 	{
