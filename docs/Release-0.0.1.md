@@ -6,8 +6,8 @@ Built from the `master` branch of the `TopNotch` source tree (`src\TopNotch.slnx
 
 | Asset | Size (bytes) | SHA-256 |
 | --- | --- | --- |
-| `TopNotch-Setup-0.0.1.exe` | 91,327,666 | `d1522750764615ce761689eadbb4b6730d4c6f9693a06a71f3978feb36300811` |
-| `TopNotch-Portable-win-x64.zip` | 91,140,545 | `b40852e9a50aacab36ec3954b301f779e8e96447428707b7ae89876aff6a53ed` |
+| `TopNotch-Setup-0.0.1.exe` | 91,330,572 | `e079951743507e294c85a3ea0f451c073072edae13a67f0591258250d9a0380a` |
+| `TopNotch-Portable-win-x64.zip` | 91,146,557 | `61e006c492c8a29a7ce48fa94e6cb8c580ebee46fe4fe527019554ab0759ce63` |
 
 ## Wallpaper features
 
