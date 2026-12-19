@@ -55,6 +55,11 @@ This publishes a self-contained single-file build from `src\TopNotch\TopNotch.cs
 The installer is per-user (`PrivilegesRequired=lowest`), installs to
 `%LOCALAPPDATA%\Programs\TopNotch`, and is currently **unsigned** (SmartScreen may warn).
 
+To build and attach both packages to a GitHub release from CI, run the **Build release packages**
+workflow (`.github/workflows/release.yml`, manual `workflow_dispatch` with a release tag input,
+default `v0.0.1`) from the Actions tab or with
+`gh workflow run release.yml -f tag=v0.0.1`.
+
 ## 0.0.1 notes
 
 - Deck main panel offers **Turn on** and **Get the app** only; no Tutorial UI.

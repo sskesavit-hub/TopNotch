@@ -1,13 +1,13 @@
 # TopNotch 0.0.1 — release notes
 
-Built from the renamed `TopNotch` source tree (`src\TopNotch.slnx`) on 19 December 2026, with folder-based static wallpaper support.
+Built from the `master` branch of the `TopNotch` source tree (`src\TopNotch.slnx`) on 19 December 2026 with folder-based static wallpaper support, using the `Build release packages` GitHub Actions workflow (`.github/workflows/release.yml`).
 
 ## Assets
 
 | Asset | Size (bytes) | SHA-256 |
 | --- | --- | --- |
-| `TopNotch-Setup-0.0.1.exe` | 91,222,069 | `F46B869269CE8AA28134A7AD80B14E9FB34AAA32C4F1339888D2B029FECB20A2` |
-| `TopNotch-Portable-win-x64.zip` | 90,761,915 | `1B192291790188035728EE0A0796137C2D798A10E8955766C58D4DC6ED613356` |
+| `TopNotch-Setup-0.0.1.exe` | 91,326,810 | `848191a9b795b5332cc51071beb51472b4d249e8351fdb3515df8a0c2c2ab1e4` |
+| `TopNotch-Portable-win-x64.zip` | 91,140,113 | `a864c6b6bccc7ba361064f753cf4354a6116d0b5ae61744a6f0ab3db92b8c632` |
 
 ## Wallpaper features
 
