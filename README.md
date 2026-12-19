@@ -60,7 +60,7 @@ The installer is per-user (`PrivilegesRequired=lowest`), installs to
 - Deck main panel offers **Turn on** and **Get the app** only; no Tutorial UI.
 - **Get the app** shows a custom GitHub download QR code (`Assets\qr-code.png`) and a Back button.
 - Deck uses live PC data only (no mock/demo data).
-- **Wallpapers:** open the wallpaper icon in the notch (next to the settings gear) to optimize and apply a static image, or run a GIF/video as a muted live wallpaper with frame-rate, pause-when-covered, battery-saver, and restore-on-exit controls.
+- **Wallpapers:** open the wallpaper icon in the notch (next to the settings gear) to browse a gallery of images from folders you add, and click one to optimize and apply it as the static Windows desktop wallpaper. The Settings window includes **Add folder…**, **Open gallery**, and a JPEG quality slider (60–95%).
 - Desktop widgets can be dragged out and keep their z-order fix.
 - **Android Deck APK:** available in [**TopNotch Mobile**](https://github.com/sskesavit-hub/TopNotch-Mobile) ([Download `TopNotch_app-release.apk`](https://github.com/sskesavit-hub/TopNotch-Mobile/releases/download/v1.0.0/TopNotch_app-release.apk)), alongside the PC-served Deck web app.
 - See [docs/Release-0.0.1.md](docs/Release-0.0.1.md) for asset sizes and SHA-256 hashes.

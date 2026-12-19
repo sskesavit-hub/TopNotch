@@ -12,24 +12,6 @@ internal sealed class WallpaperStatus
 {
 	public WallpaperMode Mode { get; init; }
 
-	public bool LiveActive { get; init; }
-
-	public bool LiveEnabled { get; init; }
-
-	public LiveWallpaperKind LiveKind { get; init; }
-
-	public int LiveFps { get; init; }
-
-	public string? LiveSourcePath { get; init; }
-
-	public int LiveWidth { get; init; }
-
-	public int LiveHeight { get; init; }
-
-	public int LiveFrames { get; init; }
-
-	public long LiveBytes { get; init; }
-
 	public string? StaticSourcePath { get; init; }
 
 	public string? StaticOptimizedPath { get; init; }
@@ -40,31 +22,21 @@ internal sealed class WallpaperStatus
 
 	public long StaticBytes { get; init; }
 
+	public int StaticQuality { get; init; }
+
+	public bool StaticAvailable => !string.IsNullOrWhiteSpace(StaticOptimizedPath) && File.Exists(StaticOptimizedPath);
+
 	public bool Busy { get; init; }
 
 	public string? BusyMessage { get; init; }
 
 	public string? StatusMessage { get; init; }
-
-	public bool LivePaused { get; init; }
-
-	public string? LivePauseReason { get; init; }
-
-	public bool UserPaused { get; init; }
-
-	public bool PauseWhenCovered { get; init; }
-
-	public bool PauseOnBattery { get; init; }
-
-	public bool RestoreOnExit { get; init; }
-
-	public int StaticQuality { get; init; }
-
-	public bool LiveConfigured => LiveEnabled && !string.IsNullOrWhiteSpace(LiveSourcePath);
-
-	public bool StaticAvailable => !string.IsNullOrWhiteSpace(StaticOptimizedPath);
 }
 
+/// <summary>
+/// Static-only wallpaper manager: optimizes a chosen image for the primary display
+/// and applies it directly as the Windows desktop wallpaper.
+/// </summary>
 internal static class WallpaperManager
 {
 	private static readonly object Sync = new();
@@ -73,19 +45,9 @@ internal static class WallpaperManager
 
 	private static WallpaperSettings _settings = new();
 
-	private static Thread? _thread;
-
-	private static Dispatcher? _dispatcher;
-
-	private static LiveWallpaperHost? _host;
-
-	private static WallpaperPickerWindow? _picker;
-
 	private static bool _initialized;
 
 	private static bool _shuttingDown;
-
-	private static bool _userPaused;
 
 	private static bool _busy;
 
@@ -94,6 +56,12 @@ internal static class WallpaperManager
 	private static string? _statusMessage;
 
 	private static int _operationVersion;
+
+	private static Thread? _thread;
+
+	private static Dispatcher? _dispatcher;
+
+	private static WallpaperGalleryWindow? _gallery;
 
 	public static event Action? StateChanged;
 
@@ -111,7 +79,6 @@ internal static class WallpaperManager
 		{
 			_settings = WallpaperStore.Load();
 			EnsureDispatcher();
-			Post(ResumeIfNeeded);
 		}
 		catch (Exception ex)
 		{
@@ -119,20 +86,21 @@ internal static class WallpaperManager
 		}
 	}
 
-	public static void OpenPicker()
+	public static void OpenGallery()
 	{
 		if (!_initialized)
 		{
 			Initialize();
 		}
-		Post(ShowPickerOnDispatcher);
+		Post(ShowGalleryOnDispatcher);
 	}
 
 	public static void Shutdown()
 	{
-		Thread? thread = _thread;
+		_shuttingDown = true;
+		_operationVersion++;
 		Dispatcher? dispatcher = _dispatcher;
-		if (thread == null || dispatcher == null)
+		if (dispatcher == null)
 		{
 			return;
 		}
@@ -141,25 +109,11 @@ internal static class WallpaperManager
 			if (dispatcher.CheckAccess())
 			{
 				ShutdownOnDispatcher();
-				return;
 			}
-			if (!thread.IsAlive)
+			else
 			{
-				return;
+				dispatcher.BeginInvoke(DispatcherPriority.Send, new Action(ShutdownOnDispatcher));
 			}
-			using ManualResetEventSlim done = new(false);
-			dispatcher.BeginInvoke(DispatcherPriority.Send, (Action)(() =>
-			{
-				try
-				{
-					ShutdownOnDispatcher();
-				}
-				finally
-				{
-					done.Set();
-				}
-			}));
-			done.Wait(4000);
 		}
 		catch (Exception ex)
 		{
@@ -169,47 +123,44 @@ internal static class WallpaperManager
 
 	public static WallpaperStatus GetStatus()
 	{
-		LiveWallpaperHost? host = _host;
 		return new WallpaperStatus
 		{
 			Mode = _settings.Mode,
-			LiveActive = host != null,
-			LiveEnabled = _settings.LiveEnabled,
-			LiveKind = _settings.LiveKind,
-			LiveFps = _settings.LiveFps,
-			LiveSourcePath = _settings.LiveSourcePath,
-			LiveWidth = _settings.LiveOptimizedWidth,
-			LiveHeight = _settings.LiveOptimizedHeight,
-			LiveFrames = _settings.LiveOptimizedFrames,
-			LiveBytes = _settings.LiveOptimizedBytes,
 			StaticSourcePath = _settings.StaticSourcePath,
 			StaticOptimizedPath = _settings.StaticOptimizedPath,
 			StaticWidth = _settings.StaticOptimizedWidth,
 			StaticHeight = _settings.StaticOptimizedHeight,
 			StaticBytes = _settings.StaticOptimizedBytes,
+			StaticQuality = _settings.StaticQuality,
 			Busy = _busy,
 			BusyMessage = _busyMessage,
-			StatusMessage = _statusMessage,
-			LivePaused = host?.Paused ?? false,
-			LivePauseReason = host?.PauseReason,
-			UserPaused = _userPaused,
-			PauseWhenCovered = _settings.PauseWhenCovered,
-			PauseOnBattery = _settings.PauseOnBattery,
-			RestoreOnExit = _settings.RestoreOnExit,
-			StaticQuality = _settings.StaticQuality
+			StatusMessage = _statusMessage
 		};
+	}
+
+	public static void SetStaticQuality(int quality)
+	{
+		quality = Math.Clamp(quality, 60, 95);
+		if (_settings.StaticQuality == quality)
+		{
+			return;
+		}
+		_settings.StaticQuality = quality;
+		WallpaperStore.Save(_settings);
+		NotifyStateChanged();
 	}
 
 	public static async Task<bool> ApplyStaticAsync(string sourcePath)
 	{
 		if (string.IsNullOrWhiteSpace(sourcePath) || !File.Exists(sourcePath))
 		{
-			SetStatusError("The selected image file could not be found.");
+			_statusMessage = "The selected image file could not be found.";
+			NotifyStateChanged();
 			return false;
 		}
 		int version = ++_operationVersion;
 		_busy = true;
-		_busyMessage = "Optimizing image for the display...";
+		_busyMessage = "Optimizing wallpaper...";
 		_statusMessage = _busyMessage;
 		NotifyStateChanged();
 		try
@@ -231,13 +182,7 @@ internal static class WallpaperManager
 			{
 				throw new InvalidOperationException("Windows could not apply the optimized wallpaper.");
 			}
-
-			// Switching from live to static: drop the overlay without restoring the old wallpaper,
-			// because the new static wallpaper has already been applied underneath it.
-			DisposeHostOnly();
-			_userPaused = false;
 			_settings.Mode = WallpaperMode.Static;
-			_settings.LiveEnabled = false;
 			_settings.StaticSourcePath = fullSource;
 			_settings.StaticOptimizedPath = result.OutputPath;
 			_settings.StaticSourceWidth = result.SourceWidth;
@@ -247,12 +192,11 @@ internal static class WallpaperManager
 			_settings.StaticSourceBytes = result.SourceBytes;
 			_settings.StaticOptimizedBytes = result.OutputBytes;
 			_settings.StaticQuality = quality;
-			_settings.PreviousWallpaperPath = null;
 			WallpaperStore.Save(_settings);
-			CleanupStaticCache(result.OutputPath, _settings.PreviousWallpaperPath);
+			CleanupStaticCache(result.OutputPath);
 			_busy = false;
 			_busyMessage = null;
-			_statusMessage = $"Optimized and applied static wallpaper ({result.Width} × {result.Height}, {FormatBytes(result.OutputBytes)}).";
+			_statusMessage = $"Wallpaper applied ({result.Width} × {result.Height}, {FormatBytes(result.OutputBytes)}).";
 			NotifyStateChanged();
 			return true;
 		}
@@ -270,94 +214,11 @@ internal static class WallpaperManager
 		}
 	}
 
-	public static async Task<bool> StartLiveAsync(string sourcePath)
-	{
-		if (string.IsNullOrWhiteSpace(sourcePath) || !File.Exists(sourcePath))
-		{
-			SetStatusError("The selected live wallpaper file could not be found.");
-			return false;
-		}
-		LiveWallpaperKind? kind = LiveAssetOptimizer.Classify(sourcePath);
-		if (!kind.HasValue)
-		{
-			SetStatusError("Choose a GIF or a supported video file (MP4, WMV, AVI, MOV, M4V, MPG).");
-			return false;
-		}
-		return await StartLiveFlowAsync(Path.GetFullPath(sourcePath), kind.Value);
-	}
-
-	public static async Task<bool> SetLiveFpsAsync(int fps)
-	{
-		int normalized = WallpaperStore.NormalizeFps(fps);
-		bool changed = _settings.LiveFps != normalized;
-		_settings.LiveFps = normalized;
-		WallpaperStore.Save(_settings);
-		if (changed && _host != null && _settings.Mode == WallpaperMode.Live && _settings.LiveKind == LiveWallpaperKind.Gif && !string.IsNullOrWhiteSpace(_settings.LiveSourcePath) && File.Exists(_settings.LiveSourcePath))
-		{
-			return await StartLiveFlowAsync(_settings.LiveSourcePath, LiveWallpaperKind.Gif);
-		}
-		if (changed)
-		{
-			_statusMessage = $"Live wallpaper frame rate set to {normalized} fps.";
-		}
-		NotifyStateChanged();
-		return true;
-	}
-
-	public static void StopLive()
-	{
-		Post(StopLiveOnDispatcher);
-	}
-
-	public static void ToggleUserPause()
-	{
-		Post(() =>
-		{
-			if (_host == null)
-			{
-				return;
-			}
-			_userPaused = !_userPaused;
-			_host.SetUserPaused(_userPaused);
-			NotifyStateChanged();
-		});
-	}
-
-	public static void SetOptions(bool pauseWhenCovered, bool pauseOnBattery, bool restoreOnExit)
-	{
-		Post(() =>
-		{
-			_settings.PauseWhenCovered = pauseWhenCovered;
-			_settings.PauseOnBattery = pauseOnBattery;
-			_settings.RestoreOnExit = restoreOnExit;
-			WallpaperStore.Save(_settings);
-			_host?.UpdateOptions(_settings);
-			NotifyStateChanged();
-		});
-	}
-
-	public static string FormatBytes(long bytes)
-	{
-		if (bytes < 0)
-		{
-			bytes = 0L;
-		}
-		if (bytes < 1024L)
-		{
-			return bytes + " B";
-		}
-		if (bytes < 1048576L)
-		{
-			return (bytes / 1024.0).ToString("0.0") + " KB";
-		}
-		return (bytes / 1048576.0).ToString("0.0") + " MB";
-	}
-
 	private static void EnsureDispatcher()
 	{
 		lock (Sync)
 		{
-			if (_thread != null && _thread.IsAlive)
+			if (_dispatcher != null && _dispatcher.CheckAccess())
 			{
 				return;
 			}
@@ -367,8 +228,8 @@ internal static class WallpaperManager
 				IsBackground = true,
 				Name = "TopNotch Wallpaper Dispatcher"
 			};
-			thread.SetApartmentState(ApartmentState.STA);
 			_thread = thread;
+			thread.SetApartmentState(ApartmentState.STA);
 			thread.Start();
 			if (!DispatcherReady.Wait(4000))
 			{
@@ -387,8 +248,8 @@ internal static class WallpaperManager
 		}
 		catch (Exception ex)
 		{
-			DispatcherReady.Set();
 			WallpaperDiagnostics.Log("Wallpaper dispatcher terminated unexpectedly: " + ex.Message);
+			DispatcherReady.Set();
 		}
 	}
 
@@ -422,20 +283,12 @@ internal static class WallpaperManager
 		{
 			StateChanged?.Invoke();
 		}
-		catch (Exception ex)
+		catch
 		{
-			WallpaperDiagnostics.Log("Wallpaper state listener error: " + ex.Message);
 		}
 	}
 
-	private static void SetStatusError(string message)
-	{
-		_statusMessage = message;
-		WallpaperDiagnostics.Log("Wallpaper: " + message);
-		NotifyStateChanged();
-	}
-
-	private static void ShowPickerOnDispatcher()
+	private static void ShowGalleryOnDispatcher()
 	{
 		if (_shuttingDown)
 		{
@@ -443,66 +296,55 @@ internal static class WallpaperManager
 		}
 		try
 		{
-			if (_picker != null)
+			if (_gallery != null)
 			{
-				if (!_picker.IsVisible)
+				if (!_gallery.IsVisible)
 				{
-					_picker.Show();
+					_gallery.Show();
 				}
-				if (_picker.WindowState == System.Windows.WindowState.Minimized)
+				if (_gallery.WindowState == System.Windows.WindowState.Minimized)
 				{
-					_picker.WindowState = System.Windows.WindowState.Normal;
+					_gallery.WindowState = System.Windows.WindowState.Normal;
 				}
-				_picker.Activate();
+				_gallery.Activate();
 				return;
 			}
-			WallpaperPickerWindow picker = new();
-			_picker = picker;
-			picker.Closed += (_, _) =>
+			WallpaperGalleryWindow gallery = new();
+			_gallery = gallery;
+			gallery.Closed += (_, _) =>
 			{
-				if (ReferenceEquals(_picker, picker))
+				if (ReferenceEquals(_gallery, gallery))
 				{
-					_picker = null;
+					_gallery = null;
 				}
 			};
-			picker.Show();
-			picker.Activate();
+			gallery.Show();
+			gallery.Activate();
 		}
 		catch (Exception ex)
 		{
-			WallpaperDiagnostics.Log("Could not open wallpaper picker: " + ex.Message);
-			_statusMessage = "Could not open the wallpaper picker: " + ex.Message;
+			WallpaperDiagnostics.Log("Could not open wallpaper gallery: " + ex.Message);
+			_statusMessage = "Could not open the wallpaper gallery: " + ex.Message;
 			NotifyStateChanged();
 		}
 	}
 
 	private static void ShutdownOnDispatcher()
 	{
-		if (_shuttingDown)
-		{
-			return;
-		}
 		_shuttingDown = true;
 		_operationVersion++;
-		DisposePickerOnly();
-		try
+		WallpaperGalleryWindow? gallery = _gallery;
+		_gallery = null;
+		if (gallery != null)
 		{
-			if (_host != null)
+			try
 			{
-				bool restore = _settings.RestoreOnExit;
-				string? previous = _settings.PreviousWallpaperPath;
-				DisposeHostOnly();
-				if (restore && !string.IsNullOrWhiteSpace(previous) && File.Exists(previous))
-				{
-					WallpaperApplier.Restore(previous);
-				}
+				gallery.Close();
+			}
+			catch
+			{
 			}
 		}
-		catch (Exception ex)
-		{
-			WallpaperDiagnostics.Log("Wallpaper shutdown cleanup failed: " + ex.Message);
-		}
-		_userPaused = false;
 		_busy = false;
 		_busyMessage = null;
 		try
@@ -514,247 +356,6 @@ internal static class WallpaperManager
 		}
 	}
 
-	private static void DisposePickerOnly()
-	{
-		WallpaperPickerWindow? picker = _picker;
-		_picker = null;
-		if (picker != null)
-		{
-			try
-			{
-				picker.Close();
-			}
-			catch
-			{
-			}
-		}
-	}
-
-	private static void ResumeIfNeeded()
-	{
-		if (_shuttingDown || _settings.Mode != WallpaperMode.Live || !_settings.LiveEnabled)
-		{
-			return;
-		}
-		string? source = _settings.LiveSourcePath;
-		if (string.IsNullOrWhiteSpace(source) || !File.Exists(source))
-		{
-			WallpaperDiagnostics.Log("Live wallpaper source is missing; disabling live wallpaper.");
-			_settings.LiveEnabled = false;
-			_settings.Mode = HasUsableStaticCache() ? WallpaperMode.Static : WallpaperMode.None;
-			WallpaperStore.Save(_settings);
-			NotifyStateChanged();
-			return;
-		}
-		LiveWallpaperKind? kind = LiveAssetOptimizer.Classify(source);
-		if (!kind.HasValue)
-		{
-			WallpaperDiagnostics.Log("Live wallpaper source has an unsupported format; disabling live wallpaper.");
-			_settings.LiveEnabled = false;
-			_settings.Mode = HasUsableStaticCache() ? WallpaperMode.Static : WallpaperMode.None;
-			WallpaperStore.Save(_settings);
-			NotifyStateChanged();
-			return;
-		}
-		_ = StartLiveFlowAsync(Path.GetFullPath(source), kind.Value);
-	}
-
-	private static async Task<bool> StartLiveFlowAsync(string sourcePath, LiveWallpaperKind kind)
-	{
-		int version = ++_operationVersion;
-		bool wasLive = _host != null || _settings.Mode == WallpaperMode.Live;
-		string? previous = (wasLive && !string.IsNullOrWhiteSpace(_settings.PreviousWallpaperPath))
-			? _settings.PreviousWallpaperPath
-			: WallpaperApplier.GetCurrentWallpaper();
-		int fps = WallpaperStore.NormalizeFps(_settings.LiveFps);
-		_busy = true;
-		_busyMessage = (kind == LiveWallpaperKind.Gif)
-			? $"Optimizing GIF for live wallpaper ({fps} fps)..."
-			: "Starting live video wallpaper...";
-		_statusMessage = _busyMessage;
-		NotifyStateChanged();
-
-		LiveOptimizeResult? gifResult = null;
-		bool hostDisposed = false;
-		try
-		{
-			DesktopMetricsSnapshot metrics = DesktopMetrics.Get();
-			int targetWidth = Math.Max(1, metrics.Virtual.Width);
-			int targetHeight = Math.Max(1, metrics.Virtual.Height);
-			if (kind == LiveWallpaperKind.Gif)
-			{
-				gifResult = await LiveAssetOptimizer.OptimizeGifAsync(sourcePath, targetWidth, targetHeight, fps);
-			}
-			if (version != _operationVersion || _shuttingDown)
-			{
-				return false;
-			}
-
-			int liveWidth = gifResult?.Width ?? targetWidth;
-			int liveHeight = gifResult?.Height ?? targetHeight;
-			int liveFrames = gifResult?.Frames.Count ?? 0;
-			long liveBytes = gifResult?.MemoryBytes ?? new FileInfo(sourcePath).Length;
-
-			DisposeHostOnly();
-			hostDisposed = true;
-			LiveWallpaperHost host = new(
-				gifResult?.Frames,
-				gifResult?.DelaysMs,
-				(kind == LiveWallpaperKind.Video) ? sourcePath : null,
-				_settings.Clone(),
-				_userPaused,
-				OnHostPlaybackFailed);
-			_host = host;
-			try
-			{
-				host.Start();
-			}
-			catch
-			{
-				if (ReferenceEquals(_host, host))
-				{
-					_host = null;
-				}
-				try
-				{
-					host.Dispose();
-				}
-				catch
-				{
-				}
-				throw;
-			}
-
-			_settings.Mode = WallpaperMode.Live;
-			_settings.LiveEnabled = true;
-			_settings.LiveSourcePath = sourcePath;
-			_settings.LiveKind = kind;
-			_settings.LiveFps = fps;
-			_settings.LiveOptimizedWidth = liveWidth;
-			_settings.LiveOptimizedHeight = liveHeight;
-			_settings.LiveOptimizedFrames = liveFrames;
-			_settings.LiveOptimizedBytes = liveBytes;
-			_settings.PreviousWallpaperPath = previous;
-			WallpaperStore.Save(_settings);
-
-			_busy = false;
-			_busyMessage = null;
-			_statusMessage = (kind == LiveWallpaperKind.Gif)
-				? $"Live GIF wallpaper running ({liveWidth} × {liveHeight}, {liveFrames} frames at {fps} fps, {FormatBytes(liveBytes)})."
-				: $"Live video wallpaper running ({Path.GetFileName(sourcePath)}, muted, matched to {liveWidth} × {liveHeight}).";
-			NotifyStateChanged();
-			return true;
-		}
-		catch (Exception ex)
-		{
-			WallpaperDiagnostics.Log("Live wallpaper start failed: " + ex.Message);
-			if (version == _operationVersion && !_shuttingDown)
-			{
-				_busy = false;
-				_busyMessage = null;
-				if (_host == null && (hostDisposed || _settings.Mode == WallpaperMode.Live || _settings.LiveEnabled))
-				{
-					RestoreAfterLiveFailure(previous);
-				}
-				_statusMessage = "Could not start live wallpaper: " + ex.Message;
-				NotifyStateChanged();
-			}
-			return false;
-		}
-	}
-
-	private static void StopLiveOnDispatcher()
-	{
-		if (_shuttingDown)
-		{
-			return;
-		}
-		_operationVersion++;
-		_busy = false;
-		_busyMessage = null;
-		string? previous = _settings.PreviousWallpaperPath;
-		DisposeHostOnly();
-		_userPaused = false;
-		bool appliedStatic = false;
-		string? staticPath = _settings.StaticOptimizedPath;
-		if (!string.IsNullOrWhiteSpace(staticPath) && File.Exists(staticPath))
-		{
-			appliedStatic = WallpaperApplier.Apply(staticPath);
-		}
-		if (!appliedStatic && !string.IsNullOrWhiteSpace(previous) && File.Exists(previous))
-		{
-			WallpaperApplier.Restore(previous);
-		}
-		_settings.Mode = appliedStatic ? WallpaperMode.Static : WallpaperMode.None;
-		_settings.LiveEnabled = false;
-		_settings.PreviousWallpaperPath = null;
-		WallpaperStore.Save(_settings);
-		_statusMessage = appliedStatic
-			? "Live wallpaper stopped. Static wallpaper restored."
-			: "Live wallpaper stopped. Previous wallpaper restored.";
-		NotifyStateChanged();
-	}
-
-	private static void OnHostPlaybackFailed()
-	{
-		Post(() =>
-		{
-			if (_shuttingDown || _host == null)
-			{
-				return;
-			}
-			_operationVersion++;
-			_busy = false;
-			_busyMessage = null;
-			string? previous = _settings.PreviousWallpaperPath;
-			DisposeHostOnly();
-			_userPaused = false;
-			RestoreAfterLiveFailure(previous);
-			_statusMessage = "Live video playback failed. Previous wallpaper restored.";
-			NotifyStateChanged();
-		});
-	}
-
-	private static void RestoreAfterLiveFailure(string? previous)
-	{
-		bool appliedStatic = false;
-		string? staticPath = _settings.StaticOptimizedPath;
-		if (!string.IsNullOrWhiteSpace(staticPath) && File.Exists(staticPath))
-		{
-			appliedStatic = WallpaperApplier.Apply(staticPath);
-		}
-		if (!appliedStatic && !string.IsNullOrWhiteSpace(previous) && File.Exists(previous))
-		{
-			WallpaperApplier.Restore(previous);
-		}
-		_settings.Mode = appliedStatic ? WallpaperMode.Static : WallpaperMode.None;
-		_settings.LiveEnabled = false;
-		_settings.PreviousWallpaperPath = null;
-		WallpaperStore.Save(_settings);
-	}
-
-	private static void DisposeHostOnly()
-	{
-		LiveWallpaperHost? host = _host;
-		_host = null;
-		if (host != null)
-		{
-			try
-			{
-				host.Dispose();
-			}
-			catch (Exception ex)
-			{
-				WallpaperDiagnostics.Log("Live wallpaper host dispose error: " + ex.Message);
-			}
-		}
-	}
-
-	private static bool HasUsableStaticCache()
-	{
-		return !string.IsNullOrWhiteSpace(_settings.StaticOptimizedPath) && File.Exists(_settings.StaticOptimizedPath);
-	}
-
 	private static string BuildStaticCacheKey(string sourcePath, int width, int height, int quality)
 	{
 		FileInfo info = new(sourcePath);
@@ -763,7 +364,7 @@ internal static class WallpaperManager
 		return Convert.ToHexString(hash.AsSpan(0, 8)).ToLowerInvariant();
 	}
 
-	private static void CleanupStaticCache(string keepPath, string? alsoKeepPath)
+	private static void CleanupStaticCache(string keepPath)
 	{
 		try
 		{
@@ -772,15 +373,10 @@ internal static class WallpaperManager
 				return;
 			}
 			string keepFull = Path.GetFullPath(keepPath);
-			string? alsoFull = ((!string.IsNullOrWhiteSpace(alsoKeepPath) && File.Exists(alsoKeepPath)) ? Path.GetFullPath(alsoKeepPath) : null);
 			foreach (string file in Directory.EnumerateFiles(WallpaperPaths.Cache, "static-*"))
 			{
 				string full = Path.GetFullPath(file);
 				if (string.Equals(full, keepFull, StringComparison.OrdinalIgnoreCase))
-				{
-					continue;
-				}
-				if (alsoFull != null && string.Equals(full, alsoFull, StringComparison.OrdinalIgnoreCase))
 				{
 					continue;
 				}
@@ -793,9 +389,8 @@ internal static class WallpaperManager
 				}
 			}
 		}
-		catch (Exception ex)
+		catch
 		{
-			WallpaperDiagnostics.Log("Static cache cleanup error: " + ex.Message);
 		}
 	}
 
@@ -805,8 +400,7 @@ internal static class WallpaperManager
 		{
 			string full = Path.GetFullPath(path);
 			string? current = string.IsNullOrWhiteSpace(_settings.StaticOptimizedPath) ? null : Path.GetFullPath(_settings.StaticOptimizedPath);
-			string? previous = string.IsNullOrWhiteSpace(_settings.PreviousWallpaperPath) ? null : Path.GetFullPath(_settings.PreviousWallpaperPath);
-			if (string.Equals(full, current, StringComparison.OrdinalIgnoreCase) || (previous != null && string.Equals(full, previous, StringComparison.OrdinalIgnoreCase)))
+			if (current != null && string.Equals(full, current, StringComparison.OrdinalIgnoreCase))
 			{
 				return;
 			}
@@ -818,5 +412,22 @@ internal static class WallpaperManager
 		catch
 		{
 		}
+	}
+
+	public static string FormatBytes(long bytes)
+	{
+		if (bytes < 0L)
+		{
+			bytes = 0L;
+		}
+		if (bytes < 1024L)
+		{
+			return bytes + " B";
+		}
+		if (bytes < 1048576L)
+		{
+			return (bytes / 1024.0).ToString("0.0") + " KB";
+		}
+		return (bytes / 1048576.0).ToString("0.0") + " MB";
 	}
 }

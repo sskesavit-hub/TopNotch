@@ -175,12 +175,12 @@ All hotkeys are rebindable.
 
 ### 3.17 Wallpapers
 
-- **Notch wallpaper icon:** next to the settings gear, opens the wallpaper picker.
-- **Static wallpaper:** choose an image; TopNotch optimizes it to the primary monitor size as a JPEG and applies it as the desktop wallpaper.
-- **Live wallpaper:** run a GIF or video (MP4, WMV, AVI, MOV, M4V, MPG) as a muted, looping desktop background behind icons.
-- **Optimization:** GIFs are frame-capped, resampled to the chosen 12/15/24/30 fps, and kept within a memory budget; video is decoded muted and matched to the desktop.
-- **Power and restore controls:** pause live playback when covered by a fullscreen app, on battery, or while the session is locked; restore the previous wallpaper when stopped or on exit.
-- **Resilient overlay:** re-attaches automatically if Explorer recreates its desktop worker window.
+- **Notch wallpaper icon:** next to the settings gear, opens the wallpaper gallery (a horizontal strip of image cards plus an **Add folder** card). `Esc`, clicking outside the strip, or the keys `←`/`→` + `Enter` drive it.
+- **Folder-based library:** adding a folder scans its top-level images (`.jpg`, `.jpeg`, `.jfif`, `.png`, `.bmp`, `.webp`) into `%LocalAppData%\TopNotch\Wallpaper\library\library.json`; the gallery shows only those images, with no built-in wallpapers.
+- **Static wallpaper:** click an image; TopNotch crops it to the primary display aspect ratio, shrinks it to fit the desktop without upscaling, encodes a JPEG, and applies it directly as the Windows desktop wallpaper.
+- **Settings:** a dark **Wallpaper** section with the **Static** mode pill, **Add folder…**, **Open gallery**, a live library count, and a JPEG quality slider (60–95%).
+- **Low-latency UI:** the gallery runs on its own STA dispatcher thread, thumbnails decode asynchronously at 2× card size, and deterministic apply runs on a background task before posting the result back to the UI.
+- **Diagnostics:** wallpaper routing and failures append to `%LocalAppData%\TopNotch\Wallpaper\wallpaper.log`.
 
 ---
 

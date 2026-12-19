@@ -17462,6 +17462,8 @@ internal static class ZG
 		})).ToArray();
 		stackPanel.Children.Add(o__dup102138(rows));
 		o__dup102132(CS_0024_003C_003E8__locals501.o(A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vpE()), CS_0024_003C_003E8__locals501.QBO);
+		stackPanel = CS_0024_003C_003E8__locals501.o("Wallpaper");
+		stackPanel.Children.Add(new global::NotchPixel.Wallpaper.WallpaperSettingsPage());
 		vJd = null;
 		CS_0024_003C_003E8__locals501.QBP = new ScrollViewer
 		{
@@ -17474,11 +17476,12 @@ internal static class ZG
 		{
 			Margin = new Thickness(12.0, 4.0, 12.0, 16.0)
 		};
-		CS_0024_003C_003E8__locals501.QBJ = new string[14]
+		CS_0024_003C_003E8__locals501.QBJ = new string[15]
 		{
 			A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vgE(),
 			A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vgk(),
 			A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.vgS(),
+			"Wallpaper",
 			A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.RJ(),
 			A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.Xg(),
 			A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.ZV(),
@@ -18174,6 +18177,10 @@ internal static class ZG
 
 	private static LucideIcon l__dup102286(string P_0)
 	{
+		if (P_0 == "Wallpaper")
+		{
+			return LucideIcon.Image;
+		}
 		if (P_0 != null)
 		{
 			switch (P_0.Length)

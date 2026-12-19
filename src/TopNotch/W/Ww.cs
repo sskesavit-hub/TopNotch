@@ -8933,7 +8933,7 @@ internal sealed class Ww : IDisposable
 			b__dup102764();
 			break;
 		case IslandHit.Wallpaper:
-			WallpaperManager.OpenPicker();
+			WallpaperManager.OpenGallery();
 			break;
 		case IslandHit.PrivacyDot:
 			P_0.S();
