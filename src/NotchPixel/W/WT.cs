@@ -41,7 +41,7 @@ internal sealed class WT : IDisposable
 
 		internal void o(SKCanvas P_0)
 		{
-			ReE.QOT.o__dup100740(P_0, ReE.E(), ReE.N(), ReE.l(), ReW, ReE.nB, ReE.jG.v(), Rek);
+			ReE.QOT.o__dup100740(P_0, ReE.E(), ReE.N(), ReE.l(), ReW, ReE.nB, ReE.jG.v(), ReE.jH.v(), Rek);
 		}
 	}
 
@@ -68,6 +68,8 @@ internal sealed class WT : IDisposable
 	private readonly XS jz;
 
 	private readonly RK jG;
+
+	private readonly RK jH;
 
 	private Xq? jP;
 
@@ -230,7 +232,7 @@ internal sealed class WT : IDisposable
 	[SpecialName]
 	public bool k()
 	{
-		if (!jG.Q())
+		if (!jG.Q() || !jH.Q())
 		{
 			return !nM;
 		}
@@ -546,10 +548,14 @@ internal sealed class WT : IDisposable
 	{
 		bool flag = nB.v().Count == 0;
 		nB = P_0;
-		jG.R(P_0.R());
+		float appWidth = Wi.TaskbarAppPillWidth(P_0);
+		float systemWidth = Wi.TaskbarSystemPillWidth(P_0);
+		jG.R(appWidth);
+		jH.R(systemWidth);
 		if (flag)
 		{
-			jG.Q(P_0.R());
+			jG.Q(appWidth);
+			jH.Q(systemWidth);
 		}
 		if (nX >= P_0.v().Count)
 		{
@@ -576,9 +582,10 @@ internal sealed class WT : IDisposable
 
 	public void v__dup100384(float P_0)
 	{
-		if (!jG.Q())
+		if (!jG.Q() || !jH.Q())
 		{
 			jG.E(P_0);
+			jH.E(P_0);
 			o__dup100388(true);
 		}
 	}
@@ -710,7 +717,12 @@ internal sealed class WT : IDisposable
 
 	private SKRect e()
 	{
-		return Wi.o__dup100736(N(), l(), jG.v(), E());
+		SKRect sKRect = Wi.TaskbarAppPillRect(N(), l(), jG.v(), jH.v(), E());
+		if (Wi.TaskbarAppSlotCount(nB) < nB.v().Count)
+		{
+			return SKRect.Union(sKRect, Wi.TaskbarSystemPillRect(N(), l(), jH.v(), E()));
+		}
+		return sKRect;
 	}
 
 	private bool o__dup100400(float P_0, float P_1)
@@ -719,18 +731,53 @@ internal sealed class WT : IDisposable
 		{
 			return false;
 		}
-		SKRect sKRect = e();
-		if (P_1 >= sKRect.Top && P_1 <= sKRect.Bottom && P_0 >= sKRect.Left)
+		float num = E();
+		SKRect sKRect = Wi.TaskbarAppPillRect(N(), l(), jG.v(), jH.v(), num);
+		if (P_1 >= sKRect.Top && P_1 <= sKRect.Bottom && P_0 >= sKRect.Left && P_0 <= sKRect.Right)
 		{
-			return P_0 <= sKRect.Right;
+			return true;
+		}
+		if (Wi.TaskbarAppSlotCount(nB) < nB.v().Count)
+		{
+			SKRect sKRect2 = Wi.TaskbarSystemPillRect(N(), l(), jH.v(), num);
+			if (P_1 >= sKRect2.Top && P_1 <= sKRect2.Bottom && P_0 >= sKRect2.Left)
+			{
+				return P_0 <= sKRect2.Right;
+			}
 		}
 		return false;
 	}
 
 	private void v__dup100386(float P_0, float P_1)
 	{
-		float num = Wi.o__dup100737(N(), nB, E());
-		int num2 = (o__dup100400(P_0, P_1) ? vn.o(nB, P_0 - num) : (-1));
+		float num = E();
+		int num2 = -1;
+		SKRect sKRect = Wi.TaskbarAppPillRect(N(), l(), jG.v(), jH.v(), num);
+		int num3 = Wi.TaskbarAppSlotCount(nB);
+		if (P_1 >= sKRect.Top && P_1 <= sKRect.Bottom && P_0 >= sKRect.Left && P_0 <= sKRect.Right)
+		{
+			num2 = vn.o(nB, P_0 - sKRect.Left);
+			if (num2 >= num3)
+			{
+				num2 = -1;
+			}
+		}
+		else
+		{
+			if (num3 < nB.v().Count)
+			{
+				SKRect sKRect2 = Wi.TaskbarSystemPillRect(N(), l(), jH.v(), num);
+				float num4 = P_0 - sKRect2.Left;
+				if (P_1 >= sKRect2.Top && P_1 <= sKRect2.Bottom && num4 >= 10f && num4 < sKRect2.Width - 10f)
+				{
+					num2 = vn.o(nB, num4 + nB.v()[num3].v() - 10f);
+					if (num2 < num3)
+					{
+						num2 = -1;
+					}
+				}
+			}
+		}
 		if (num2 != nX)
 		{
 			nX = num2;
@@ -754,7 +801,7 @@ internal sealed class WT : IDisposable
 	[SpecialName]
 	private float w()
 	{
-		return Wi.o__dup100737(N(), nB, E());
+		return Wi.TaskbarAppPillLeft(N(), jG.v(), jH.v(), E());
 	}
 
 	private void f()
@@ -927,8 +974,14 @@ internal sealed class WT : IDisposable
 	{
 		vb vb2 = nB.v()[P_0];
 		SKRect sKRect = e();
-		float num = Wi.o__dup100737(N(), nB, E()) + vb2.v();
-		return SKRectI.Round(new SKRect((float)nR + num * E(), (float)nQ + sKRect.Top * E(), (float)nR + (num + vb2.o().v()) * E(), (float)nQ + sKRect.Bottom * E()));
+		float num = E();
+		float num2 = Wi.TaskbarAppPillLeft(N(), jG.v(), jH.v(), num);
+		if (P_0 >= Wi.TaskbarAppSlotCount(nB))
+		{
+			num2 = Wi.TaskbarSystemPillLeft(N(), jH.v(), num);
+		}
+		float num3 = num2 + Wi.TaskbarSlotOffset(nB, P_0);
+		return SKRectI.Round(new SKRect((float)nR + num3 * num, (float)nQ + sKRect.Top * num, (float)nR + (num3 + vb2.o().v()) * num, (float)nQ + sKRect.Bottom * num));
 	}
 
 	[SpecialName]
@@ -960,7 +1013,7 @@ internal sealed class WT : IDisposable
 		{
 			jz.v((SKCanvas sKCanvas) =>
 			{
-				QOT.o__dup100740(sKCanvas, E(), N(), l(), P_0, nB, jG.v(), Rek);
+				QOT.o__dup100740(sKCanvas, E(), N(), l(), P_0, nB, jG.v(), jH.v(), Rek);
 			});
 			na = 0;
 			if (jz.h())
@@ -993,7 +1046,13 @@ internal sealed class WT : IDisposable
 			return 0f;
 		}
 		vb vb2 = nB.v()[nX];
-		return Wi.o__dup100737(N(), nB, E()) + vb2.v() + vb2.o().v() / 2f;
+		float num = E();
+		float num2 = Wi.TaskbarAppPillLeft(N(), jG.v(), jH.v(), num);
+		if (nX >= Wi.TaskbarAppSlotCount(nB))
+		{
+			num2 = Wi.TaskbarSystemPillLeft(N(), jH.v(), num);
+		}
+		return num2 + Wi.TaskbarSlotOffset(nB, nX) + vb2.o().v() / 2f;
 	}
 
 	private void c()
@@ -1047,6 +1106,7 @@ internal sealed class WT : IDisposable
 		xS.Q(true);
 		jz = xS;
 		jG = new RK(Rs.BS);
+		jH = new RK(Rs.BS);
 		nB = vn.o(Array.Empty<vi>());
 		nX = -1;
 		nZ = -1;

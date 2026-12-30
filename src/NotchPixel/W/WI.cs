@@ -4287,6 +4287,8 @@ public sealed class Wi
 
 	private readonly SKFont JO = o__dup100746(SKFontStyleWeight.SemiBold, 13f);
 
+	private readonly SKFont Jb = o__dup100746(SKFontStyleWeight.SemiBold, 10.5f);
+
 	private readonly Xo JH = new Xo();
 
 	private const float JU = 24f;
@@ -4356,6 +4358,78 @@ public sealed class Wi
 		return vn.o(v(P_0));
 	}
 
+	public static int TaskbarAppSlotCount(vj P_0)
+	{
+		int num = 0;
+		while (num < P_0.v().Count)
+		{
+			TaskbarSlotKind taskbarSlotKind = P_0.v()[num].o().o();
+			if (taskbarSlotKind != TaskbarSlotKind.Start && taskbarSlotKind != TaskbarSlotKind.App)
+			{
+				break;
+			}
+			num++;
+		}
+		return num;
+	}
+
+	public static float TaskbarAppPillWidth(vj P_0)
+	{
+		int num = TaskbarAppSlotCount(P_0);
+		if (num <= 0)
+		{
+			return 20f;
+		}
+		vb vb2 = P_0.v()[num - 1];
+		return vb2.v() + vb2.o().v() + 10f;
+	}
+
+	public static float TaskbarSystemPillWidth(vj P_0)
+	{
+		int num = TaskbarAppSlotCount(P_0);
+		if (num >= P_0.v().Count)
+		{
+			return 0f;
+		}
+		vb vb2 = P_0.v()[P_0.v().Count - 1];
+		return vb2.v() + vb2.o().v() - P_0.v()[num].v() + 20f;
+	}
+
+	public static float TaskbarSlotOffset(vj P_0, int P_1)
+	{
+		int num = TaskbarAppSlotCount(P_0);
+		if (P_1 < num)
+		{
+			return P_0.v()[P_1].v();
+		}
+		return 10f + P_0.v()[P_1].v() - P_0.v()[num].v();
+	}
+
+	public static float TaskbarSystemPillLeft(float P_0, float P_1, float P_2)
+	{
+		return o__dup100738(MathF.Max(0f, P_0 - 10f - P_1), P_2);
+	}
+
+	public static float TaskbarAppPillLeft(float P_0, float P_1, float P_2, float P_3)
+	{
+		float num = o__dup100738(vn.o(P_0, P_1), P_3);
+		float num2 = TaskbarSystemPillLeft(P_0, P_2, P_3);
+		float num3 = o__dup100738(MathF.Max(0f, num2 - 8f - P_1), P_3);
+		return MathF.Min(num, num3);
+	}
+
+	public static SKRect TaskbarAppPillRect(float P_0, float P_1, float P_2, float P_3, float P_4)
+	{
+		float num = TaskbarAppPillLeft(P_0, P_2, P_3, P_4);
+		return new SKRect(num, P_1 - 46f, o__dup100738(num + P_2, P_4), P_1);
+	}
+
+	public static SKRect TaskbarSystemPillRect(float P_0, float P_1, float P_2, float P_3)
+	{
+		float num = TaskbarSystemPillLeft(P_0, P_2, P_3);
+		return new SKRect(num, P_1 - 46f, o__dup100738(num + P_2, P_3), P_1);
+	}
+
 	public static SKRect o__dup100736(float P_0, float P_1, float P_2, float P_3)
 	{
 		float num = o__dup100738(vn.o(P_0, P_2), P_3);
@@ -4364,7 +4438,7 @@ public sealed class Wi
 
 	public static float o__dup100737(float P_0, vj P_1, float P_2)
 	{
-		return o__dup100738(vn.o(P_0, P_1.R()), P_2);
+		return TaskbarAppPillLeft(P_0, TaskbarAppPillWidth(P_1), TaskbarSystemPillWidth(P_1), P_2);
 	}
 
 	private static float o__dup100738(float P_0, float P_1)
@@ -4379,50 +4453,58 @@ public sealed class Wi
 		return new SKRect(num, num2, num + o__dup100738(P_0.Width, P_1), num2 + o__dup100738(P_0.Height, P_1));
 	}
 
-	public void o__dup100740(SKCanvas P_0, float P_1, float P_2, float P_3, WJ P_4, vj P_5, float P_6, Wb P_7)
+	public void o__dup100740(SKCanvas P_0, float P_1, float P_2, float P_3, WJ P_4, vj P_5, float P_6, float P_7, Wb P_8)
 	{
 		P_0.Clear(SKColors.Transparent);
 		P_0.Save();
 		P_0.Scale(P_1);
 		JR = P_1;
-		SKRect sKRect = o__dup100736(P_2, P_3, P_6, P_1);
-		using SKPath sKPath = o__dup100741(sKRect, 15f, 11f);
-		o__dup100742(P_0, sKPath, sKRect);
-		o__dup100743(P_0, sKPath, sKRect, P_1);
-		P_0.Save();
-		P_0.ClipPath(sKPath, SKClipOperation.Intersect, antialias: true);
-		float num = o__dup100737(P_2, P_5, P_1);
-		for (int num2 = 0; num2 < P_5.v().Count; num2++)
+		int num = TaskbarAppSlotCount(P_5);
+		SKRect sKRect = TaskbarAppPillRect(P_2, P_3, P_6, P_7, P_1);
+		SKRect sKRect2 = TaskbarSystemPillRect(P_2, P_3, P_7, P_1);
+		TaskbarDrawPill(P_0, P_1, sKRect, P_4, P_5, P_8, 0, num);
+		if (num < P_5.v().Count)
 		{
-			if (num2 != P_7.E())
-			{
-				vb vb2 = P_5.v()[num2];
-				IReadOnlyDictionary<int, float> readOnlyDictionary = P_7.W();
-				float num3 = ((readOnlyDictionary != null && readOnlyDictionary.TryGetValue(num2, out var value)) ? value : vb2.v());
-				SKRect sKRect2 = new SKRect(num + num3, sKRect.Top, num + num3 + vb2.o().v(), sKRect.Bottom);
-				if (num2 == P_7.o() && P_7.E() < 0)
-				{
-					o__dup100744(P_0, sKRect2, num2 == P_7.v());
-				}
-				o__dup100750(P_0, vb2.o(), sKRect2, P_4);
-			}
+			TaskbarDrawPill(P_0, P_1, sKRect2, P_4, P_5, P_8, num, P_5.v().Count);
 		}
-		if (P_7.E() >= 0 && P_7.E() < P_5.v().Count)
-		{
-			IReadOnlyDictionary<int, float>? readOnlyDictionary2 = P_7.W();
-			if (readOnlyDictionary2 != null && readOnlyDictionary2.TryGetValue(P_7.E(), out var value2))
-			{
-				vb vb3 = P_5.v()[P_7.E()];
-				SKRect sKRect3 = new SKRect(num + value2, sKRect.Top, num + value2 + vb3.o().v(), sKRect.Bottom);
-				o__dup100744(P_0, sKRect3, false);
-				o__dup100750(P_0, vb3.o(), sKRect3, P_4);
-			}
-		}
-		P_0.Restore();
-		string text = P_7.R();
+		string text = P_8.R();
 		if (text != null && text.Length > 0)
 		{
-			o__dup100745(P_0, text, P_7.Q(), sKRect.Top, P_2);
+			o__dup100745(P_0, text, P_8.Q(), sKRect.Top, P_2);
+		}
+		P_0.Restore();
+	}
+
+	private void TaskbarDrawPill(SKCanvas P_0, float P_1, SKRect P_2, WJ P_3, vj P_4, Wb P_5, int P_6, int P_7)
+	{
+		using SKPath sKPath = o__dup100741(P_2, 15f, 11f);
+		o__dup100742(P_0, sKPath, P_2);
+		o__dup100743(P_0, sKPath, P_2, P_1);
+		P_0.Save();
+		P_0.ClipPath(sKPath, SKClipOperation.Intersect, antialias: true);
+		IReadOnlyDictionary<int, float> readOnlyDictionary = P_5.W();
+		for (int i = P_6; i < P_7; i++)
+		{
+			if (i == P_5.E())
+			{
+				continue;
+			}
+			vb vb2 = P_4.v()[i];
+			float num = ((readOnlyDictionary != null && readOnlyDictionary.TryGetValue(i, out var value)) ? value : TaskbarSlotOffset(P_4, i));
+			SKRect sKRect2 = new SKRect(P_2.Left + num, P_2.Top, P_2.Left + num + vb2.o().v(), P_2.Bottom);
+			if (i == P_5.o() && P_5.E() < 0)
+			{
+				o__dup100744(P_0, sKRect2, i == P_5.v());
+			}
+			o__dup100750(P_0, vb2.o(), sKRect2, P_3);
+		}
+		int num2 = P_5.E();
+		if (num2 >= P_6 && num2 < P_7 && readOnlyDictionary != null && readOnlyDictionary.TryGetValue(num2, out var value2))
+		{
+			vb vb3 = P_4.v()[num2];
+			SKRect sKRect3 = new SKRect(P_2.Left + value2, P_2.Top, P_2.Left + value2 + vb3.o().v(), P_2.Bottom);
+			o__dup100744(P_0, sKRect3, false);
+			o__dup100750(P_0, vb3.o(), sKRect3, P_3);
 		}
 		P_0.Restore();
 	}
@@ -4557,7 +4639,6 @@ public sealed class Wi
 		{
 			list.Add(new vi(TaskbarSlotKind.App, 42f, num));
 		}
-		list.Add(new vi(TaskbarSlotKind.Divider, 11f));
 		if (P_0.k().v())
 		{
 			list.Add(new vi(TaskbarSlotKind.Extra, 58f, 0));
@@ -4590,9 +4671,19 @@ public sealed class Wi
 		return MathF.Ceiling(22f + JH.o(P_0, Jd) + 24f);
 	}
 
-	private static float o__dup100748(Wj P_0)
+	private float o__dup100748(Wj P_0)
 	{
-		return 24f + 16f * (float)(P_0.Q() ? 3 : 2) + 8f * (float)((!P_0.Q()) ? 1 : 2);
+		float num = 24f + 16f * (float)(P_0.Q() ? 3 : 2) + 8f * (float)((!P_0.Q()) ? 1 : 2);
+		if (P_0.Q())
+		{
+			num += 3f + JH.o(o__dup100765(P_0.E()), Jb);
+		}
+		return num;
+	}
+
+	private static string o__dup100765(int P_0)
+	{
+		return Math.Clamp(P_0, 0, 100).ToString(CultureInfo.CurrentCulture) + "%";
 	}
 
 	private float o__dup100749(DateTime P_0)
@@ -4843,7 +4934,7 @@ public sealed class Wi
 		P_0.DrawCircle(sKRect.MidX, sKRect.MidY, 3f, paint);
 	}
 
-	private static void o__dup100758(SKCanvas P_0, SKRect P_1, Wj P_2)
+	private void o__dup100758(SKCanvas P_0, SKRect P_1, Wj P_2)
 	{
 		float num = P_1.Left + 12f + 8f;
 		XM.o__dup101902(P_0, o__dup100759(P_2.o()), num, P_1.MidY, 16f, (P_2.o().o() == NetworkKind.None) ? Je : Ja);
@@ -4861,7 +4952,14 @@ public sealed class Wi
 		if (P_2.Q())
 		{
 			num += 24f;
-			XM.o__dup101902(P_0, P_2.W() ? LucideIcon.BatteryCharging : LucideIcon.Battery, num, P_1.MidY, 16f, (P_2.E() <= 15 && !P_2.W()) ? Jt : Ja);
+			SKColor sKColor = ((P_2.E() <= 15 && !P_2.W()) ? Jt : Ja);
+			XM.o__dup101902(P_0, P_2.W() ? LucideIcon.BatteryCharging : LucideIcon.Battery, num, P_1.MidY, 16f, sKColor);
+			using SKPaint sKPaint = new SKPaint
+			{
+				Color = sKColor,
+				IsAntialias = true
+			};
+			JH.o(P_0, o__dup100765(P_2.E()), num + 11f, P_1.MidY + Jb.Size * 0.36f, SKTextAlign.Left, Jb, sKPaint);
 		}
 	}
 
