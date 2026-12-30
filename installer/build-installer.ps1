@@ -22,7 +22,11 @@ dotnet publish $project `
 
 $isccCandidates = @(
     (Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"),
-    (Join-Path $env:ProgramFiles "Inno Setup 6\ISCC.exe")
+    (Join-Path ${env:ProgramFiles(x86)} "Inno Setup 7\ISCC.exe"),
+    (Join-Path $env:ProgramFiles "Inno Setup 6\ISCC.exe"),
+    (Join-Path $env:ProgramFiles "Inno Setup 7\ISCC.exe"),
+    (Join-Path $env:LOCALAPPDATA "Programs\Inno Setup 6\ISCC.exe"),
+    (Join-Path $env:LOCALAPPDATA "Programs\Inno Setup 7\ISCC.exe")
 )
 
 $iscc = $isccCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
@@ -31,7 +35,7 @@ if (-not $iscc) {
     if ($cmd) { $iscc = $cmd.Source }
 }
 if (-not $iscc) {
-    throw "Inno Setup 6 was not found. Install it from https://jrsoftware.org/isdl.php, then run this script again."
+    throw "Inno Setup 6 or 7 was not found. Install it from https://jrsoftware.org/isdl.php, then run this script again."
 }
 
 Write-Host "Compiling setup wizard..."

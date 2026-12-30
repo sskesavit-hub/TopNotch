@@ -63,13 +63,52 @@ Name: "{userstartup}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDi
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "Launch {#MyAppName}"; Flags: nowait postinstall skipifsilent
 
+[UninstallDelete]
+; Remove all app data created by TopNotch, including settings, caches, logs and
+; webview data, so uninstalling leaves nothing behind.
+Type: filesandordirs; Name: "{app}"
+Type: filesandordirs; Name: "{userappdata}\{#MyAppName}"
+Type: filesandordirs; Name: "{localappdata}\{#MyAppName}"
+Type: filesandordirs; Name: "{userprograms}\{#MyAppName}"
+; Remove shortcuts that the app itself may recreate while running.
+Type: files; Name: "{userprograms}\{#MyAppName}.lnk"
+Type: files; Name: "{userstartup}\{#MyAppName}.lnk"
+Type: files; Name: "{userdesktop}\{#MyAppName}.lnk"
+Type: files; Name: "{userappdata}\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\{#MyAppName}.lnk"
+
 [Code]
 procedure KillTopNotch();
 var
   ResultCode: Integer;
+  Attempt: Integer;
 begin
-  Exec(ExpandConstant('{sys}\taskkill.exe'), '/IM {#MyAppExeName} /F /T', '', SW_HIDE,
-    ewWaitUntilTerminated, ResultCode);
+  { taskkill can return before Windows has fully released the process image and
+    its open files, so give it time to finish before removing files. Repeat a
+    few times in case the night-light helper was still starting up. }
+  for Attempt := 1 to 3 do
+  begin
+    Exec(ExpandConstant('{sys}\taskkill.exe'), '/IM {#MyAppExeName} /F /T', '', SW_HIDE,
+      ewWaitUntilTerminated, ResultCode);
+    if ResultCode <> 0 then
+      Break;
+    Sleep(1500);
+  end;
+  Sleep(500);
+end;
+
+procedure RemoveTopNotchAutostart();
+begin
+  RegDeleteValue(HKEY_CURRENT_USER,
+    'Software\Microsoft\Windows\CurrentVersion\Run', '{#MyAppName}');
+  RegDeleteValue(HKEY_CURRENT_USER,
+    'Software\Microsoft\Windows\CurrentVersion\Run', '{#MyAppName}Startup');
+end;
+
+function InitializeUninstall(): Boolean;
+begin
+  { Close a running TopNotch before the uninstaller starts removing files. }
+  KillTopNotch();
+  Result := True;
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
@@ -81,5 +120,8 @@ end;
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep = usUninstall then
+  begin
     KillTopNotch();
+    RemoveTopNotchAutostart();
+  end;
 end;

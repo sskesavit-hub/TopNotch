@@ -8,12 +8,14 @@ features**: no wallpaper gallery, no live wallpapers, and no wallpaper picker.
 
 | Asset | Size (bytes) | SHA-256 |
 | --- | --- | --- |
-| `TopNotch-Setup-0.0.1.exe` | 90,589,538 | `977CFB0CF69D12EB78F814866213AA3ED9BF3A60B1F3A3143390D6E37A544931` |
+| `TopNotch-Setup-0.0.1.exe` | 91,114,495 | `AC57AE86A4544528BB8197FB3C714CB32E4F7A934DF1236154B64C269E0CE680` |
 | `TopNotch-Portable-win-x64.zip` | 90,647,758 | `8DEF591CDDBB1DA46B04560EF7D7B7DD820783EDABEBCAADF1F88574B14A2476` |
 | `TopNotch-Standalone-win-x64.exe` | 96,657,900 | `5E7B353FA07CAF3F39956B06AC3552AC0CD92F95D10BBAD50E02C66609BBB2CC` |
 
-These are the original 9 December 2026 build files and hashes preserved from the first release
-bundle.
+The portable ZIP and standalone EXE are the original 9 December 2026 build files and hashes
+preserved from the first release bundle. The setup EXE is rebuilt from the same `b618cf6`
+application source with the updated installer script; its application payload is unchanged, and
+its uninstaller now removes all TopNotch app data.
 
 ## Install
 
@@ -30,6 +32,13 @@ Silent install (testing):
 .\TopNotch-Setup-0.0.1.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-
 ```
 
+## Uninstall
+
+Uninstall TopNotch from **Settings > Apps > Installed apps**, or run
+`%LOCALAPPDATA%\Programs\TopNotch\unins000.exe`. The uninstaller stops TopNotch, removes the
+installed program files, Start Menu/desktop/startup shortcuts, the startup registry entry, and the
+`%APPDATA%\TopNotch` and `%LOCALAPPDATA%\TopNotch` data folders.
+
 ## Requirements
 
 - Windows 10 1809 or later (x64)
@@ -40,4 +49,5 @@ Silent install (testing):
 
 - Original first-run 0.0.1 application code; wallpaper features were introduced later and are not
   part of this release.
+- Setup EXE rebuilt with an uninstall cleanup fix; uninstall no longer leaves app data behind.
 - Installer is unsigned; code signing needs a certificate.
