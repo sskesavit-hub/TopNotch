@@ -5,6 +5,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Threading;
 using _003CPrivateImplementationDetails_003E_007BB8C1B779_002D7213_002D4AA6_002D9743_002DF16E2E78048E_007D;
+using NotchPixel;
 using NotchPixel.Taskbar;
 using Q;
 using R;
@@ -41,7 +42,7 @@ internal sealed class WT : IDisposable
 
 		internal void o(SKCanvas P_0)
 		{
-			ReE.QOT.o__dup100740(P_0, ReE.E(), ReE.N(), ReE.l(), ReW, ReE.nB, ReE.jG.v(), ReE.jH.v(), Rek);
+			ReE.QOT.o__dup100740(P_0, ReE.E(), ReE.N(), ReE.l(), ReW, ReE.nB, ReE.jG.v(), ReE.jH.v(), Rek, ReE.nG);
 		}
 	}
 
@@ -112,6 +113,8 @@ internal sealed class WT : IDisposable
 	private const int ng = 2;
 
 	private int na;
+
+	private IslandShape nG = IslandShape.Notch;
 
 	[CompilerGenerated]
 	private readonly ZM ne;
@@ -371,8 +374,9 @@ internal sealed class WT : IDisposable
 		return (float)nW / E();
 	}
 
-	public void o__dup100393(Zu P_0, bool P_1 = false)
+	public void o__dup100393(Zu P_0, bool P_1 = false, IslandShape P_2 = IslandShape.Notch)
 	{
+		nG = P_2;
 		nv = P_0;
 		nD = P_1;
 		o__dup100387((float)ZV.o__dup100930(in P_0, 96u) / 96f);
@@ -417,6 +421,15 @@ internal sealed class WT : IDisposable
 		QOr.o((Action<int, nint>?)o__dup100394);
 		M();
 		jz.o__dup102354(QOr.o(), nE, nW);
+	}
+
+	public void o__dup100408(IslandShape P_0)
+	{
+		if (nG != P_0)
+		{
+			nG = P_0;
+			o__dup100388(true);
+		}
 	}
 
 	public void C()
@@ -1013,7 +1026,7 @@ internal sealed class WT : IDisposable
 		{
 			jz.v((SKCanvas sKCanvas) =>
 			{
-				QOT.o__dup100740(sKCanvas, E(), N(), l(), P_0, nB, jG.v(), jH.v(), Rek);
+				QOT.o__dup100740(sKCanvas, E(), N(), l(), P_0, nB, jG.v(), jH.v(), Rek, nG);
 			});
 			na = 0;
 			if (jz.h())

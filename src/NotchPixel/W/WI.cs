@@ -4453,19 +4453,20 @@ public sealed class Wi
 		return new SKRect(num, num2, num + o__dup100738(P_0.Width, P_1), num2 + o__dup100738(P_0.Height, P_1));
 	}
 
-	public void o__dup100740(SKCanvas P_0, float P_1, float P_2, float P_3, WJ P_4, vj P_5, float P_6, float P_7, Wb P_8)
+	public void o__dup100740(SKCanvas P_0, float P_1, float P_2, float P_3, WJ P_4, vj P_5, float P_6, float P_7, Wb P_8, IslandShape P_9 = IslandShape.Notch)
 	{
 		P_0.Clear(SKColors.Transparent);
 		P_0.Save();
 		P_0.Scale(P_1);
 		JR = P_1;
 		int num = TaskbarAppSlotCount(P_5);
+		bool flag = P_9 == IslandShape.Island;
 		SKRect sKRect = TaskbarAppPillRect(P_2, P_3, P_6, P_7, P_1);
 		SKRect sKRect2 = TaskbarSystemPillRect(P_2, P_3, P_7, P_1);
-		TaskbarDrawPill(P_0, P_1, sKRect, P_4, P_5, P_8, 0, num);
+		TaskbarDrawPill(P_0, P_1, sKRect, P_4, P_5, P_8, 0, num, flag);
 		if (num < P_5.v().Count)
 		{
-			TaskbarDrawPill(P_0, P_1, sKRect2, P_4, P_5, P_8, num, P_5.v().Count);
+			TaskbarDrawPill(P_0, P_1, sKRect2, P_4, P_5, P_8, num, P_5.v().Count, flag);
 		}
 		string text = P_8.R();
 		if (text != null && text.Length > 0)
@@ -4475,11 +4476,11 @@ public sealed class Wi
 		P_0.Restore();
 	}
 
-	private void TaskbarDrawPill(SKCanvas P_0, float P_1, SKRect P_2, WJ P_3, vj P_4, Wb P_5, int P_6, int P_7)
+	private void TaskbarDrawPill(SKCanvas P_0, float P_1, SKRect P_2, WJ P_3, vj P_4, Wb P_5, int P_6, int P_7, bool P_8 = false)
 	{
-		using SKPath sKPath = o__dup100741(P_2, 15f, 11f);
-		o__dup100742(P_0, sKPath, P_2);
-		o__dup100743(P_0, sKPath, P_2, P_1);
+		using SKPath sKPath = (P_8 ? o__dup100741(P_2, 15f) : o__dup100741(P_2, 15f, 11f));
+		o__dup100742(P_0, sKPath, P_2, P_8);
+		o__dup100743(P_0, sKPath, P_2, P_1, P_8);
 		P_0.Save();
 		P_0.ClipPath(sKPath, SKClipOperation.Intersect, antialias: true);
 		IReadOnlyDictionary<int, float> readOnlyDictionary = P_5.W();
@@ -4526,9 +4527,17 @@ public sealed class Wi
 		return sKPath;
 	}
 
-	private void o__dup100742(SKCanvas P_0, SKPath P_1, SKRect P_2)
+	private static SKPath o__dup100741(SKRect P_0, float P_1)
 	{
-		if (o__dup100732().Q() && v(P_0, P_1, P_2))
+		float num = MathF.Min(P_1, MathF.Min(P_0.Width, P_0.Height) / 2f);
+		SKPath sKPath = new SKPath();
+		sKPath.AddRoundRect(new SKRoundRect(P_0, num));
+		return sKPath;
+	}
+
+	private void o__dup100742(SKCanvas P_0, SKPath P_1, SKRect P_2, bool P_3 = false)
+	{
+		if (o__dup100732().Q() && v(P_0, P_1, P_2, P_3))
 		{
 			return;
 		}
@@ -4540,7 +4549,7 @@ public sealed class Wi
 		P_0.DrawPath(P_1, paint);
 	}
 
-	private bool v(SKCanvas P_0, SKPath P_1, SKRect P_2)
+	private bool v(SKCanvas P_0, SKPath P_1, SKRect P_2, bool P_3 = false)
 	{
 		Xc xc = QOq;
 		if ((object)xc == null)
@@ -4553,8 +4562,11 @@ public sealed class Wi
 		float num = 15f * scaleX;
 		float num2 = MathF.Min(11f, P_2.Height / 2f) * scaleX;
 		float bottom = sKRect.Bottom;
-		sKRect = new SKRect(sKRect.Left, sKRect.Top, sKRect.Right, sKRect.Bottom + num);
-		using SKShader sKShader = XC.o(xc, sKRect, num, scaleX, o__dup100732().R(), Q(), num2, bottom, IslandSide.Bottom);
+		if (!P_3)
+		{
+			sKRect = new SKRect(sKRect.Left, sKRect.Top, sKRect.Right, sKRect.Bottom + num);
+		}
+		using SKShader sKShader = XC.o(xc, sKRect, num, scaleX, o__dup100732().R(), Q(), P_3 ? 0f : num2, bottom, IslandSide.Bottom);
 		if (sKShader == null)
 		{
 			return false;
@@ -4567,12 +4579,12 @@ public sealed class Wi
 			Shader = sKShader,
 			IsAntialias = true
 		};
-		P_0.DrawRect(SKRect.Inflate(sKRect, 2f + num2, 2f), paint);
+		P_0.DrawRect(P_3 ? SKRect.Inflate(sKRect, 2f, 2f) : SKRect.Inflate(sKRect, 2f + num2, 2f), paint);
 		P_0.Restore();
 		return true;
 	}
 
-	private void o__dup100743(SKCanvas P_0, SKPath P_1, SKRect P_2, float P_3)
+	private void o__dup100743(SKCanvas P_0, SKPath P_1, SKRect P_2, float P_3, bool P_4 = false)
 	{
 		SKColor color = o__dup100732().W()?.WithAlpha(102) ?? SKColors.White.WithAlpha((byte)(o__dup100732().Q() ? 48 : 30));
 		using SKPaint paint = new SKPaint
@@ -4583,7 +4595,7 @@ public sealed class Wi
 			StrokeWidth = 1f / P_3
 		};
 		P_0.Save();
-		P_0.ClipRect(new SKRect(P_2.Left - 11f - 2f, P_2.Top - 2f, P_2.Right + 11f + 2f, P_2.Bottom - 1.5f));
+		P_0.ClipRect(P_4 ? SKRect.Inflate(P_2, 4f, 4f) : new SKRect(P_2.Left - 11f - 2f, P_2.Top - 2f, P_2.Right + 11f + 2f, P_2.Bottom - 1.5f));
 		P_0.DrawPath(P_1, paint);
 		P_0.Restore();
 	}

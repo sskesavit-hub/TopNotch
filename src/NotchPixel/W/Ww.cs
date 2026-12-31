@@ -9436,6 +9436,10 @@ internal sealed class Ww : IDisposable
 		if (KR != null)
 		{
 			KR.QOT.o__dup100733(xH);
+			if ((object)previous != null && previous.t() != P_0.t())
+			{
+				KR.o__dup100408(P_0.t());
+			}
 			KR.o__dup100388(true);
 		}
 		XV.vIr = xH.R().WithAlpha((byte)(xH.Q() ? 217 : byte.MaxValue));
@@ -14665,7 +14669,7 @@ internal sealed class Ww : IDisposable
 				return;
 			}
 			WT wT = new WT();
-			wT.o__dup100393(zu, cA.z());
+			wT.o__dup100393(zu, cA.z(), cA.t());
 			wT.QOT.o__dup100733(XH.o(cA.p(), cA.g()));
 			wT.o__dup100389((Action<Wr>?)o__dup102543);
 			wT.o__dup100390((Func<global::v.vi, bool>?)o__dup102544);
