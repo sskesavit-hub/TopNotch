@@ -104,10 +104,6 @@ internal sealed class WT : IDisposable
 
 	private bool nD;
 
-	private bool nAllMin;
-
-	private bool nMax;
-
 	private bool nF;
 
 	private double nx;
@@ -475,24 +471,6 @@ internal sealed class WT : IDisposable
 		}
 	}
 
-	public void o__dup100410(bool P_0)
-	{
-		if (nAllMin != P_0)
-		{
-			nAllMin = P_0;
-			D();
-		}
-	}
-
-	public void o__dup100411(bool P_0)
-	{
-		if (nMax != P_0)
-		{
-			nMax = P_0;
-			D();
-		}
-	}
-
 	public void R__dup100405(bool P_0)
 	{
 		if (nD != P_0)
@@ -512,7 +490,7 @@ internal sealed class WT : IDisposable
 			nK = nC;
 			WA.o__dup100001(nC ? A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.eM() : A8D9350C_002D4D7C_002D4B95_002D9D22_002D2EA59693E67D.eC());
 		}
-		bool flag = !nAllMin && (nC || vI.o(nD, nF, ny - nx));
+		bool flag = nC || vI.o(nD, nF, ny - nx);
 		if (flag != nM)
 		{
 			nM = flag;
@@ -628,12 +606,12 @@ internal sealed class WT : IDisposable
 	public bool o__dup100397(double P_0, bool P_1)
 	{
 		ny = P_0;
-		if (nC && !nAllMin)
+		if (nC)
 		{
 			return false;
 		}
 		ZV.o__dup100907(out ZU zU);
-		if (nD || nMax)
+		if (nD)
 		{
 			o__dup100398(zU, P_0);
 			if (nM)
