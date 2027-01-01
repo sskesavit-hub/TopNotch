@@ -7393,10 +7393,6 @@ internal sealed class Ww : IDisposable
 
 	private long Kft;
 
-	private long Kfm;
-
-	private bool Kfmin;
-
 	private static string KfClass(nint P_0)
 	{
 		if (P_0 == 0)
@@ -7490,7 +7486,7 @@ internal sealed class Ww : IDisposable
 	private bool FullscreenForegroundNow()
 	{
 		nint num = ZV.k__dup100993();
-		if (num == 0 || ZV.x(num) || !ZV.F(num))
+		if (num == 0 || ZV.x(num) || !ZV.F(num) || ZV.p(num))
 		{
 			return false;
 		}
@@ -7500,7 +7496,7 @@ internal sealed class Ww : IDisposable
 			return false;
 		}
 		string text = KfClass(num);
-		if (text == "Progman" || text == "WorkerW" || text == "Shell_TrayWnd" || text == "Shell_SecondaryTrayWnd" || text == "ControlCenterWindow")
+		if (text == "Progman" || text == "WorkerW" || text == "Shell_TrayWnd" || text == "Shell_SecondaryTrayWnd" || text == "ControlCenterWindow" || text == "XamlExplorerHostIslandWindow")
 		{
 			return false;
 		}
@@ -7523,55 +7519,6 @@ internal sealed class Ww : IDisposable
 		}
 		Zc vrm = zu.vrm;
 		return zc.vrd <= vrm.vrd + 2 && zc.vrO <= vrm.vrO + 2 && zc.vrH >= vrm.vrH - 2 && zc.vrU >= vrm.vrU - 2;
-	}
-
-	private bool AllAppsMinimized()
-	{
-		long now = Environment.TickCount64;
-		if (now - Kfm < 80)
-		{
-			return Kfmin;
-		}
-		Kfm = now;
-		bool any = false;
-		uint myPid = (uint)Environment.ProcessId;
-		ZV.o__dup100940(delegate(nint P_0, nint P_1)
-		{
-			if (P_0 == 0 || !ZV.F(P_0) || ZV.x(P_0))
-			{
-				return true;
-			}
-			if (((long)ZV.R__dup100977(P_0, -20) & 0x80L) != 0)
-			{
-				return true;
-			}
-			ZV.v__dup100970(P_0, out uint num);
-			if (num == myPid)
-			{
-				return true;
-			}
-			string text = KfClass(P_0);
-			if (text == "Progman" || text == "WorkerW" || text == "Shell_TrayWnd" || text == "Shell_SecondaryTrayWnd" || text == "Button" || text == "ControlCenterWindow" || text == "Windows.UI.Core.CoreWindow" || text == "ApplicationManager_ImmersiveShellWindow" || text == "MultitaskingViewFrame" || text == "ForegroundStaging" || text == "Windows.UI.Composition.DesktopWindowContentBridge")
-			{
-				return true;
-			}
-			if (ZV.E__dup100988(P_0, 4u) != 0)
-			{
-				return true;
-			}
-			if (ZV.v__dup100972(P_0, 14u, out int num2, 4) == 0 && num2 != 0)
-			{
-				return true;
-			}
-			if (!ZV.o__dup100941(P_0, out Zc zc) || zc.o() <= 0 || zc.v() <= 0)
-			{
-				return true;
-			}
-			any = true;
-			return false;
-		}, 0);
-		Kfmin = !any;
-		return Kfmin;
 	}
 
 	[SpecialName]
@@ -11001,9 +10948,7 @@ internal sealed class Ww : IDisposable
 					flag8 |= (item2.Q().G() || item2.E().V()) && !item2.H();
 				}
 				bool flag10 = flag8;
-				bool flagFullscreen = g__dup102720();
-				bool flagMinimized = !flagFullscreen && AllAppsMinimized();
-				o__dup102553(RQu, num14, flag4, flagFullscreen, flagMinimized, ref flag2);
+				o__dup102553(RQu, num14, flag4, g__dup102720(), ref flag2);
 				flag8 |= RM();
 				long num15 = (flag ? Stopwatch.GetTimestamp() : 0);
 				X__dup102670(RQu);
@@ -14724,7 +14669,7 @@ internal sealed class Ww : IDisposable
 		return false;
 	}
 
-	private void o__dup102553(double P_0, float P_1, bool P_2, bool P_3, bool P_5, ref bool P_4)
+	private void o__dup102553(double P_0, float P_1, bool P_2, bool P_3, ref bool P_4)
 	{
 		try
 		{

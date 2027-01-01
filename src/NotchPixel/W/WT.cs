@@ -42,7 +42,10 @@ internal sealed class WT : IDisposable
 
 		internal void o(SKCanvas P_0)
 		{
+			P_0.Save();
+			P_0.Translate(0f, ReE.KfSlideAnim.v() * ReE.E());
 			ReE.QOT.o__dup100740(P_0, ReE.E(), ReE.N(), ReE.l(), ReW, ReE.nB, ReE.jG.v(), ReE.jH.v(), Rek, ReE.nG);
+			P_0.Restore();
 		}
 	}
 
@@ -106,7 +109,27 @@ internal sealed class WT : IDisposable
 
 	private bool nF;
 
+	private long KfCovAt;
+
+	private bool KfCovValue;
+
+	private int KfCovX;
+
+	private int KfCovY;
+
+	private int KfCovW;
+
+	private int KfCovH;
+
 	private double nx;
+
+	private const float KfSlideMax = 48f;
+
+	private readonly RK KfSlideAnim;
+
+	private double KfAnimTime;
+
+	private bool KfWindowShown = true;
 
 	private const float np = 80f;
 
@@ -235,6 +258,10 @@ internal sealed class WT : IDisposable
 	[SpecialName]
 	public bool k()
 	{
+		if (!KfSlideAnim.Q())
+		{
+			return true;
+		}
 		if (!jG.Q() || !jH.Q())
 		{
 			return !nM;
@@ -255,7 +282,7 @@ internal sealed class WT : IDisposable
 	[SpecialName]
 	public bool X()
 	{
-		return nM;
+		return nM && KfSlideAnim.Q();
 	}
 
 	[SpecialName]
@@ -494,7 +521,28 @@ internal sealed class WT : IDisposable
 		if (flag != nM)
 		{
 			nM = flag;
-			QOr.Q(!flag);
+			if (flag)
+			{
+				QOr.E(true);
+				if (nC)
+				{
+					KfSlideAnim.Q(KfSlideMax);
+					KfHideWindow();
+				}
+				else
+				{
+					KfSlideAnim.R(KfSlideMax);
+				}
+			}
+			else
+			{
+				KfSlideAnim.R(0f);
+				if (!KfWindowShown)
+				{
+					KfWindowShown = true;
+					QOr.Q(true);
+				}
+			}
 			if (no != null)
 			{
 				no.v__dup101119(flag);
@@ -504,6 +552,21 @@ internal sealed class WT : IDisposable
 				t();
 			}
 			o__dup100388(true);
+		}
+		else if (flag && nC && KfWindowShown)
+		{
+			KfSlideAnim.Q(KfSlideMax);
+			KfHideWindow();
+		}
+	}
+
+	private void KfHideWindow()
+	{
+		QOr.E(true);
+		if (KfWindowShown)
+		{
+			KfWindowShown = false;
+			QOr.Q(false);
 		}
 	}
 
@@ -606,6 +669,16 @@ internal sealed class WT : IDisposable
 	public bool o__dup100397(double P_0, bool P_1)
 	{
 		ny = P_0;
+		double kfDt = P_0 - KfAnimTime;
+		KfAnimTime = P_0;
+		if (kfDt > 0.0)
+		{
+			KfSlideAnim.E((float)Math.Min(kfDt, 0.25));
+		}
+		if (nM && KfWindowShown && KfSlideAnim.Q())
+		{
+			KfHideWindow();
+		}
 		if (nC)
 		{
 			return false;
@@ -660,20 +733,180 @@ internal sealed class WT : IDisposable
 		return false;
 	}
 
+	private static bool KfShellClass(string P_0)
+	{
+		switch (P_0)
+		{
+		case "Progman":
+		case "WorkerW":
+		case "Shell_TrayWnd":
+		case "Shell_SecondaryTrayWnd":
+		case "Button":
+		case "ControlCenterWindow":
+		case "ApplicationManager_ImmersiveShellWindow":
+		case "MultitaskingViewFrame":
+		case "ForegroundStaging":
+		case "Windows.UI.Composition.DesktopWindowContentBridge":
+		case "XamlExplorerHostIslandWindow":
+		case "DV2ControlHost":
+		case "tooltips_class32":
+		case "#32768":
+			return true;
+		default:
+			return false;
+		}
+	}
+
+	private static long KfUnionArea(List<(int L, int T, int R, int B)> P_0)
+	{
+		if (P_0.Count < 2)
+		{
+			return 0L;
+		}
+		int[] array = new int[P_0.Count * 2];
+		for (int i = 0; i < P_0.Count; i++)
+		{
+			array[i * 2] = P_0[i].L;
+			array[i * 2 + 1] = P_0[i].R;
+		}
+		Array.Sort(array);
+		long num = 0L;
+		List<(int, int)> list = new List<(int, int)>(P_0.Count);
+		for (int j = 0; j < array.Length - 1; j++)
+		{
+			int num2 = array[j];
+			int num3 = array[j + 1];
+			if (num3 <= num2)
+			{
+				continue;
+			}
+			list.Clear();
+			for (int k = 0; k < P_0.Count; k++)
+			{
+				if (P_0[k].L <= num2 && P_0[k].R >= num3)
+				{
+					list.Add((P_0[k].T, P_0[k].B));
+				}
+			}
+			if (list.Count == 0)
+			{
+				continue;
+			}
+			list.Sort();
+			int num4 = list[0].Item1;
+			int num5 = list[0].Item2;
+			long num6 = 0L;
+			for (int l = 1; l < list.Count; l++)
+			{
+				if (list[l].Item1 > num5)
+				{
+					num6 += num5 - num4;
+					num4 = list[l].Item1;
+					num5 = list[l].Item2;
+				}
+				else if (list[l].Item2 > num5)
+				{
+					num5 = list[l].Item2;
+				}
+			}
+			num6 += num5 - num4;
+			num += num6 * (num3 - num2);
+		}
+		return num;
+	}
+
+	private bool KfCovering()
+	{
+		long tickCount = Environment.TickCount64;
+		Zc vrm = nv.vrm;
+		if (KfCovAt != 0 && tickCount >= KfCovAt && tickCount - KfCovAt < 110 && KfCovX == vrm.vrd && KfCovY == vrm.vrO && KfCovW == vrm.vrH && KfCovH == vrm.vrU)
+		{
+			return KfCovValue;
+		}
+		KfCovAt = tickCount;
+		KfCovX = vrm.vrd;
+		KfCovY = vrm.vrO;
+		KfCovW = vrm.vrH;
+		KfCovH = vrm.vrU;
+		List<(int L, int T, int R, int B)> list = new List<(int, int, int, int)>(8);
+		uint myPid = (uint)Environment.ProcessId;
+		ZV.o__dup100940(delegate(nint P_0, nint P_1)
+		{
+			if (P_0 == 0 || !ZV.F(P_0) || ZV.x(P_0) || ZV.p(P_0))
+			{
+				return true;
+			}
+			if (((long)ZV.R__dup100977(P_0, -20) & 0x80L) != 0L)
+			{
+				return true;
+			}
+			if (ZV.E__dup100988(P_0, 4u) != 0)
+			{
+				return true;
+			}
+			ZV.v__dup100970(P_0, out uint num);
+			if (num == myPid)
+			{
+				return true;
+			}
+			char[] array = new char[128];
+			int num2 = ZV.o__dup100943(P_0, array, array.Length);
+			string text = (num2 > 0) ? new string(array, 0, num2) : string.Empty;
+			if (KfShellClass(text))
+			{
+				return true;
+			}
+			if (ZV.v__dup100972(P_0, 14u, out int num3, 4) == 0 && num3 != 0)
+			{
+				return true;
+			}
+			if (!ZV.o__dup100941(P_0, out Zc zc))
+			{
+				return true;
+			}
+			int num4 = Math.Max(zc.vrd, vrm.vrd);
+			int num5 = Math.Max(zc.vrO, vrm.vrO);
+			int num6 = Math.Min(zc.vrH, vrm.vrH);
+			int num7 = Math.Min(zc.vrU, vrm.vrU);
+			if (num6 <= num4 || num7 <= num5)
+			{
+				return true;
+			}
+			list.Add((num4, num5, num6, num7));
+			return true;
+		}, 0);
+		bool flag = false;
+		long num8 = (long)vrm.o() * (long)vrm.v();
+		if (list.Count >= 2 && num8 > 0L)
+		{
+			flag = KfUnionArea(list) * 100L >= num8 * 93L;
+		}
+		KfCovValue = flag;
+		return flag;
+	}
+
+	private SKRect KfHoverRect()
+	{
+		SKRect sKRect = Wi.TaskbarAppPillRect(N(), l(), jG.v(), jH.v(), E());
+		if (jH.v() > 0f)
+		{
+			return SKRect.Union(sKRect, Wi.TaskbarSystemPillRect(N(), l(), jH.v(), E()));
+		}
+		return sKRect;
+	}
+
 	private void o__dup100398(ZU P_0, double P_1)
 	{
 		nint num = ZJ.v();
-		if (num != 0)
-		{
-			nF = ZV.p(num) && o__dup100399(num);
-		}
+		nF = (num != 0 && ZV.p(num) && o__dup100399(num)) || KfCovering();
 		bool flag = num == 0 && ZV.k__dup100993() != 0;
-		SKRect sKRect = e();
+		SKRect sKRect = KfHoverRect();
 		float num2 = 80f * E();
 		bool num3 = (float)P_0.vrf >= (float)nR + sKRect.Left * E() - num2 && (float)P_0.vrf <= (float)nR + sKRect.Right * E() + num2;
 		int vrU = nv.vrm.vrU;
-		bool flag2 = num3 && P_0.vrA >= vrU - 2 && P_0.vrA < vrU;
-		bool flag3 = num3 && (float)P_0.vrA >= (float)(vrU - nk) - num2 / 4f && P_0.vrA < vrU;
+		int num4 = Math.Max(2, (int)MathF.Round(2f * E()));
+		bool flag2 = P_0.vrA >= vrU - num4 && P_0.vrA < vrU && P_0.vrf >= nR && P_0.vrf < nR + nE;
+		bool flag3 = num3 && (float)P_0.vrA >= (float)(vrU - nW) && P_0.vrA < vrU;
 		if ((vI.o(!nM, flag2, flag3) || B()) | flag)
 		{
 			nx = P_1;
@@ -1010,7 +1243,7 @@ internal sealed class WT : IDisposable
 	public void o__dup100403(WJ P_0, string? label)
 	{
 		o__dup100388(false);
-		if (nM)
+		if (nM && KfSlideAnim.Q())
 		{
 			return;
 		}
@@ -1026,7 +1259,10 @@ internal sealed class WT : IDisposable
 		{
 			jz.v((SKCanvas sKCanvas) =>
 			{
+				sKCanvas.Save();
+				sKCanvas.Translate(0f, KfSlideAnim.v() * E());
 				QOT.o__dup100740(sKCanvas, E(), N(), l(), P_0, nB, jG.v(), jH.v(), Rek, nG);
+				sKCanvas.Restore();
 			});
 			na = 0;
 			if (jz.h())
@@ -1125,6 +1361,7 @@ internal sealed class WT : IDisposable
 		nZ = -1;
 		nN = double.MaxValue;
 		nx = double.MinValue;
+		KfSlideAnim = new RK(Rs.o(0.34f, 0.9f), KfSlideMax);
 		ZM zM = new ZM();
 		zM.R(false);
 		ne = zM;
